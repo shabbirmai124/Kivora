@@ -1,6 +1,6 @@
 import type { AuthResponse } from "./types";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api/v1";
 const TOKEN_KEY = "kivora_access_token";
 const SESSION_KEY = "kivora_session_meta";
 
