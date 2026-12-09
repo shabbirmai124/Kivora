@@ -135,8 +135,9 @@ export function WorkflowSection() {
           </div>
 
           <div
+            key={current.step}
             role="tabpanel"
-            className="flex flex-col justify-between rounded-xl border border-[#DFE7E0] bg-white p-6 sm:p-8"
+            className="animate-kivora-fade-up flex flex-col justify-between rounded-xl border border-[#DFE7E0] bg-white p-6 sm:p-8"
           >
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFE7E0] pb-4">

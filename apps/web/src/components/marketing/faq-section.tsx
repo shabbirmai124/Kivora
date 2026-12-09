@@ -59,7 +59,7 @@ export function FaqSection() {
                   />
                 </button>
                 {isOpen ? (
-                  <div className="border-t border-[#DFE7E0] px-5 py-4 text-xs leading-6 text-[#64736B]">
+                  <div className="animate-kivora-fade-up border-t border-[#DFE7E0] px-5 py-4 text-xs leading-6 text-[#64736B]">
                     {item.a}
                   </div>
                 ) : null}

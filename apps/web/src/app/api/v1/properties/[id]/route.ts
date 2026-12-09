@@ -93,6 +93,9 @@ export async function DELETE(
     store.assessments = store.assessments.filter((a) => a.property_id !== prop.id);
     store.actions = store.actions.filter((a) => a.property_id !== prop.id);
     store.inspections = store.inspections.filter((i) => i.property_id !== prop.id);
+    store.assets = store.assets.filter((a) => a.property_id !== prop.id);
+    store.findings = store.findings.filter((f) => f.property_id !== prop.id);
+    store.maintenanceRecords = store.maintenanceRecords.filter((m) => m.property_id !== prop.id);
     saveStore();
 
     recordAudit({

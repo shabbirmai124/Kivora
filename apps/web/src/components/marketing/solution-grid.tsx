@@ -69,7 +69,7 @@ export function SolutionGrid() {
             <Link
               key={slug}
               href={`/solutions/${slug}`}
-              className={`group flex flex-col justify-between rounded-xl border border-[#DFE7E0] bg-white p-6 transition hover:border-[#245D4D] ${span}`}
+              className={`kivora-interactive-card group flex flex-col justify-between rounded-xl border border-[#DFE7E0] bg-white p-6 ${span}`}
             >
               <div>
                 <div className="flex items-center justify-between">

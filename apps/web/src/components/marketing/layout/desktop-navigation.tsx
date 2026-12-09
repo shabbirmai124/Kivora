@@ -10,6 +10,7 @@ export function DesktopNavigation() {
   const pathname = usePathname();
   const [openGroupId, setOpenGroupId] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setOpenGroupId(null);
@@ -31,8 +32,24 @@ export function DesktopNavigation() {
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("mousedown", onPointerDown);
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
     };
   }, []);
+
+  function openMenu(id: string) {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setOpenGroupId(id);
+  }
+
+  function scheduleClose() {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => {
+      setOpenGroupId(null);
+    }, 140);
+  }
 
   return (
     <nav
@@ -45,15 +62,21 @@ export function DesktopNavigation() {
         const isCurrentSection =
           pathname === group.href ||
           group.items.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+        const alignRight = group.id === "resources" || group.id === "company";
 
         return (
-          <div key={group.id} className="relative">
+          <div
+            key={group.id}
+            className="relative"
+            onMouseEnter={() => openMenu(group.id)}
+            onMouseLeave={scheduleClose}
+          >
             <button
               type="button"
               aria-expanded={isOpen}
               onClick={() => setOpenGroupId((prev) => (prev === group.id ? null : group.id))}
-              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] font-medium transition ${
-                isCurrentSection
+              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-all duration-150 ${
+                isOpen || isCurrentSection
                   ? "bg-[#F2F6F1] text-[#0B302A] font-semibold"
                   : "text-[#16231E] hover:bg-[#F2F6F1] hover:text-[#0B302A]"
               }`}
@@ -70,6 +93,7 @@ export function DesktopNavigation() {
               <NavigationDropdown
                 group={group}
                 pathname={pathname}
+                alignRight={alignRight}
                 onClose={() => setOpenGroupId(null)}
               />
             ) : null}

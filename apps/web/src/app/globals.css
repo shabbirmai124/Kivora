@@ -70,6 +70,14 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Flagship enterprise motion choreography */
 @keyframes kivora-orbit-cw {
   from {
@@ -119,6 +127,17 @@ a {
   }
 }
 
+@keyframes kivora-dropdown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .animate-kivora-orbit-cw {
   animation: kivora-orbit-cw 46s linear infinite;
   transform-origin: center;
@@ -139,7 +158,49 @@ a {
 }
 
 .animate-kivora-fade-up {
-  animation: kivora-fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: kivora-fade-up 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-kivora-dropdown {
+  animation: kivora-dropdown 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kivora-interactive-card {
+  transition:
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.22s ease,
+    box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kivora-interactive-card:hover {
+  transform: translateY(-4px);
+  border-color: #245d4d;
+  box-shadow: 0 22px 48px -24px rgba(11, 48, 42, 0.24);
+}
+
+.kivora-btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.kivora-btn-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kivora-btn-sheen:hover::after {
+  left: 140%;
 }
 
 .kivora-grid-surface {

@@ -40,21 +40,23 @@ export function AdvisorDrawer({ propertyId }: { propertyId: string }) {
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+    <div className="rounded-xl border border-[#DFE7E0] bg-white p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
-            <Sparkles className="h-4 w-4" />
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#BBD8C4] bg-[#EEF6F1] text-[#0B302A]">
+            <Sparkles className="h-4 w-4 text-[#245D4D]" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-slate-900">Kivora AI Advisor (Source-Grounded)</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="font-display text-sm font-semibold text-[#0B302A]">
+              Kivora AI Advisor (Source-Grounded)
+            </h3>
+            <p className="text-xs text-[#64736B]">
               Cites measured property assessments and verified UNDRR, WHO, FEMA, and IPCC guidance.
             </p>
           </div>
         </div>
         {result ? (
-          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+          <span className="rounded border border-[#DFE7E0] bg-[#F2F6F1] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#245D4D]">
             Mode: {result.synthesis_mode}
           </span>
         ) : null}
@@ -67,7 +69,7 @@ export function AdvisorDrawer({ propertyId }: { propertyId: string }) {
             type="button"
             onClick={() => submitQuestion(sample)}
             disabled={loading}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-left text-xs text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 disabled:opacity-50"
+            className="rounded-lg border border-[#DFE7E0] bg-[#F2F6F1]/70 px-3 py-1.5 text-left text-xs text-[#16231E] transition hover:border-[#245D4D] hover:bg-[#EEF6F1] disabled:opacity-50"
           >
             {sample}
           </button>
@@ -86,12 +88,12 @@ export function AdvisorDrawer({ propertyId }: { propertyId: string }) {
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask about risks, drainage, heat resilience, or action priorities..."
-          className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+          className="flex-1 rounded-lg border border-[#DFE7E0] px-3 py-2 text-sm text-[#16231E] outline-none focus:border-[#245D4D]"
         />
         <button
           type="submit"
           disabled={loading || question.trim().length < 3}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B302A] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#245D4D] disabled:opacity-50"
         >
           <Send className="h-4 w-4" />
           {loading ? "Analyzing..." : "Ask"}
@@ -99,17 +101,19 @@ export function AdvisorDrawer({ propertyId }: { propertyId: string }) {
       </form>
 
       {error ? (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">{error}</div>
+        <div role="alert" className="rounded-lg border border-[#F3C6C6] bg-[#FDF2F2] p-3 text-xs text-[#9E2A2B]">
+          {error}
+        </div>
       ) : null}
 
       {result ? (
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-          <div className="whitespace-pre-line text-sm leading-relaxed text-slate-800">{result.answer}</div>
+        <div className="animate-kivora-fade-up space-y-4 rounded-xl border border-[#DFE7E0] bg-[#F2F6F1]/60 p-4">
+          <div className="whitespace-pre-line text-sm leading-relaxed text-[#16231E]">{result.answer}</div>
 
           {result.citations.length > 0 ? (
-            <div className="space-y-2 border-t border-slate-200 pt-3">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                <BookOpen className="h-3.5 w-3.5 text-emerald-700" />
+            <div className="space-y-2 border-t border-[#DFE7E0] pt-3">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0B302A]">
+                <BookOpen className="h-3.5 w-3.5 text-[#245D4D]" />
                 Referenced Guidance Sources
               </div>
               <div className="grid gap-2 sm:grid-cols-3">
@@ -119,20 +123,20 @@ export function AdvisorDrawer({ propertyId }: { propertyId: string }) {
                     href={cite.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-lg border border-slate-200 bg-white p-2.5 text-xs transition hover:border-emerald-400"
+                    className="rounded-lg border border-[#DFE7E0] bg-white p-2.5 text-xs transition hover:border-[#245D4D]"
                   >
-                    <div className="font-mono text-[10px] font-semibold text-emerald-700">
+                    <div className="font-mono text-[10px] font-semibold text-[#245D4D]">
                       [{cite.source_id}]
                     </div>
-                    <div className="mt-0.5 font-medium text-slate-900">{cite.title}</div>
-                    <div className="text-[11px] text-slate-500">{cite.organization}</div>
+                    <div className="mt-0.5 font-semibold text-[#0B302A]">{cite.title}</div>
+                    <div className="text-[11px] text-[#64736B]">{cite.organization}</div>
                   </a>
                 ))}
               </div>
             </div>
           ) : null}
 
-          <p className="text-[11px] text-slate-500">{result.disclaimer}</p>
+          <p className="text-[11px] text-[#64736B]">{result.disclaimer}</p>
         </div>
       ) : null}
     </div>

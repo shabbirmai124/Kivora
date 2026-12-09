@@ -70,7 +70,7 @@ export function ResourceDirectory({ initialCollection = "all" }: { initialCollec
             <Link
               key={art.slug}
               href={`/resources/${art.collection}/${art.slug}`}
-              className="group flex flex-col justify-between rounded-xl border border-[#DFE7E0] bg-white p-6 transition hover:border-[#245D4D]"
+              className="kivora-interactive-card group flex flex-col justify-between rounded-xl border border-[#DFE7E0] bg-white p-6"
             >
               <div>
                 <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#245D4D]">
