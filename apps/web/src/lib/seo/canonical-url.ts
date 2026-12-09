@@ -1,7 +1,7 @@
 const FALLBACK_SITE_ORIGIN = "https://kivora.platform";
 
 export function getSiteOrigin(): string {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim() || process.env.APP_URL?.trim();
   if (configured) {
     return configured.replace(/\/+$/, "");
   }

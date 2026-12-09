@@ -2,7 +2,19 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Bot, Building2, CalendarCheck, CheckSquare, FileText, Map, ShieldCheck, Activity } from "lucide-react";
+import {
+  Activity,
+  ArrowRight,
+  Bot,
+  Building2,
+  CalendarCheck,
+  CheckSquare,
+  FileText,
+  Maximize2,
+  Map as MapIcon,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import { SectionHeading } from "./section-heading";
 import { ResilienceEChart } from "@/components/charts/resilience-echarts";
 
@@ -13,6 +25,8 @@ interface CapabilityTab {
   headline: string;
   summary: string;
   href: string;
+  screenshot: string;
+  screenshotAlt: string;
   highlights: Array<{ label: string; value: string }>;
   previewTitle: string;
   previewRows: Array<{ left: string; middle: string; right: string }>;
@@ -27,6 +41,8 @@ const CAPABILITY_TABS: CapabilityTab[] = [
     summary:
       "Retrieve live Open-Meteo forecasts, GloFAS river discharge, and ERA5 baselines per site with exact metric units and provider licenses.",
     href: "/platform/intelligence",
+    screenshot: "/images/screens/01-hero-orbital-telemetry.png",
+    screenshotAlt: "Kivora live orbital telemetry and multi-provider weather feed",
     highlights: [
       { label: "Providers", value: "Open-Meteo, GloFAS, ERA5, OSM" },
       { label: "Attribution", value: "Unit, timestamp & license logged" },
@@ -42,11 +58,13 @@ const CAPABILITY_TABS: CapabilityTab[] = [
   {
     id: "riskmap",
     label: "RiskMap",
-    icon: Map,
+    icon: MapIcon,
     headline: "Spatial portfolio mapping and interactive pin capture",
     summary:
       "Visualize every registered property on MapLibre with OpenStreetMap vector context, hazard tier filters, and coordinate picking.",
     href: "/platform/risk-map",
+    screenshot: "/images/screens/04-global-intelligence-explorer.png",
+    screenshotAlt: "Kivora Global Intelligence Explorer and RiskMap canvas",
     highlights: [
       { label: "Engine", value: "MapLibre GL JS + OSM" },
       { label: "Filtering", value: "Overall, Flood, Heat, City" },
@@ -67,6 +85,8 @@ const CAPABILITY_TABS: CapabilityTab[] = [
     summary:
       "Capture construction features—floor elevation, basement status, drainage quality, roof material, occupants, and critical equipment.",
     href: "/platform/assessments",
+    screenshot: "/images/screens/06-dashboard-overview.png",
+    screenshotAlt: "Kivora multi-tenant portfolio command center and property exposure matrix",
     highlights: [
       { label: "Attributes", value: "Elevation, drainage, backup power" },
       { label: "Inventory", value: "Linked asset criticality & zones" },
@@ -87,6 +107,8 @@ const CAPABILITY_TABS: CapabilityTab[] = [
     summary:
       "Evaluate Flood, Extreme Heat, Storm, and Drought pillars (0–100) while documenting data confidence and missing site inputs.",
     href: "/platform/assessments",
+    screenshot: "/images/screens/07-property-dossier-ai.png",
+    screenshotAlt: "Kivora site risk dossier, 7-day forecast charts, and AI Advisor",
     highlights: [
       { label: "Pillars", value: "Flood, Heat, Storm, Drought" },
       { label: "Findings", value: "Auto-logged for Elevated/High tiers" },
@@ -107,6 +129,8 @@ const CAPABILITY_TABS: CapabilityTab[] = [
     summary:
       "Manage mitigation backlogs across Table, Kanban Board, and Deadline views with owners, budget ranges, and completion evidence.",
     href: "/platform/action-management",
+    screenshot: "/images/screens/08-actions-kanban-board.png",
+    screenshotAlt: "Kivora interactive Kanban Action Planner",
     highlights: [
       { label: "Views", value: "Table, Board & Calendar" },
       { label: "Budgets", value: "Min–Max ranges in org currency" },
@@ -127,6 +151,8 @@ const CAPABILITY_TABS: CapabilityTab[] = [
     summary:
       "Schedule recurring physical inspections and asset maintenance intervals so critical drainage and power systems stay ready.",
     href: "/platform/inspections",
+    screenshot: "/images/screens/09-inspections-maintenance.png",
+    screenshotAlt: "Kivora preventative maintenance and scheduled inspections register",
     highlights: [
       { label: "Cadence", value: "Scheduled, In Progress, Completed" },
       { label: "Maintenance", value: "Recurring interval reminders" },
@@ -147,6 +173,8 @@ const CAPABILITY_TABS: CapabilityTab[] = [
     summary:
       "Ask assessment interpretation or preparedness planning questions grounded in UNDRR, FEMA, WHO, IPCC, Ready.gov, and ISO documents.",
     href: "/platform/reporting",
+    screenshot: "/images/screens/07-property-dossier-ai.png",
+    screenshotAlt: "Kivora grounded AI Resilience Advisor inside property dossier",
     highlights: [
       { label: "Access", value: "Tenant-scoped inside workspace only" },
       { label: "Grounding", value: "Citations + observed metrics listed" },
@@ -167,6 +195,8 @@ const CAPABILITY_TABS: CapabilityTab[] = [
     summary:
       "Produce formatted PDF site reports and RFC 4180 CSV datasets with full provider attribution for stakeholders and audits.",
     href: "/platform/reporting",
+    screenshot: "/images/screens/10-reports-analytics-export.png",
+    screenshotAlt: "Kivora portfolio resilience analytics and PDF/CSV export center",
     highlights: [
       { label: "Formats", value: "PDF 1.4 & RFC 4180 CSV" },
       { label: "Scope", value: "Property, observations & action logs" },
@@ -181,23 +211,99 @@ const CAPABILITY_TABS: CapabilityTab[] = [
   },
 ];
 
+const SHOWCASE_GALLERY = [
+  {
+    id: "01",
+    title: "Hero & Orbital Telemetry Engine",
+    route: "/",
+    src: "/images/screens/01-hero-orbital-telemetry.png",
+    summary: "Multi-ring azimuth radar and live Open-Meteo / GloFAS station telemetry.",
+  },
+  {
+    id: "02",
+    title: "Dual-Panel Enterprise Mega-Menus",
+    route: "/platform",
+    src: "/images/screens/02-enterprise-mega-menu.png",
+    summary: "Five structured mega-menus pairing route grids with pine spotlight panels.",
+  },
+  {
+    id: "03",
+    title: "Interactive Capability Explorer",
+    route: "/#preview",
+    src: "/images/screens/03-capability-explorer-charts.png",
+    summary: "8-module tab switcher paired with Apache ECharts dual-axis trajectories.",
+  },
+  {
+    id: "04",
+    title: "Global Intelligence Explorer",
+    route: "/platform/risk-map",
+    src: "/images/screens/04-global-intelligence-explorer.png",
+    summary: "Filterable hazard layers, live station sync, and MapLibre GL JS switching.",
+  },
+  {
+    id: "05",
+    title: "Data Sources & Scientific Boundaries",
+    route: "/data-and-methodology/data-sources",
+    src: "/images/screens/05-data-sources-methodology.png",
+    summary: "Grid resolution registry, CC BY 4.0 / ODbL licenses, and known limitations.",
+  },
+  {
+    id: "06",
+    title: "Multi-Tenant Portfolio Command Center",
+    route: "/dashboard",
+    src: "/images/screens/06-dashboard-overview.png",
+    summary: "Tenant-isolated KPI metrics, ECharts exposure graphs, and property matrix.",
+  },
+  {
+    id: "07",
+    title: "Site Risk Dossier & AI Advisor",
+    route: "/dashboard/properties",
+    src: "/images/screens/07-property-dossier-ai.png",
+    summary: "0–100 hazard indices, asset criticality, 7-day forecast, and grounded Q&A.",
+  },
+  {
+    id: "08",
+    title: "Kanban Action Planner & Table",
+    route: "/dashboard/actions",
+    src: "/images/screens/08-actions-kanban-board.png",
+    summary: "Corrective mitigation backlogs with Table, Board, and Deadline views.",
+  },
+  {
+    id: "09",
+    title: "Preventative Maintenance & Inspections",
+    route: "/dashboard/maintenance",
+    src: "/images/screens/09-inspections-maintenance.png",
+    summary: "Recurring equipment servicing intervals and field inspection findings.",
+  },
+  {
+    id: "10",
+    title: "Resilience Analytics & PDF/CSV Exports",
+    route: "/dashboard/reports",
+    src: "/images/screens/10-reports-analytics-export.png",
+    summary: "Portfolio closure graphs alongside tenant-authorized PDF and CSV exports.",
+  },
+];
+
 type PreviewMode = "portfolio" | "property" | "assessment" | "timeline" | "inspections";
 
 export function ProductPreview() {
   const [activeTab, setActiveTab] = useState<string>("intelligence");
   const [previewMode, setPreviewMode] = useState<PreviewMode>("portfolio");
+  const [activeScreenIdx, setActiveScreenIdx] = useState<number>(0);
+  const [lightboxScreen, setLightboxScreen] = useState<{ src: string; title: string } | null>(null);
 
   const currentTab = CAPABILITY_TABS.find((t) => t.id === activeTab) || CAPABILITY_TABS[0];
+  const currentScreen = SHOWCASE_GALLERY[activeScreenIdx] || SHOWCASE_GALLERY[0];
 
   return (
-    <section className="border-b border-[#DFE7E0] bg-white py-16 lg:py-24">
+    <section id="preview" className="border-b border-[#DFE7E0] bg-white py-16 lg:py-24">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 space-y-20">
         {/* Part 1: 8-Tab Platform Capability Explorer */}
         <div>
           <SectionHeading
             eyebrow="Platform Capability Explorer"
             title="Inspect every core module across the Kivora workspace"
-            description="Select any module tab to inspect its operational role, technical foundation, and sample workspace view."
+            description="Select any module tab to inspect its operational role, real workspace screenshot, and sample observation structure."
           />
 
           <div
@@ -247,6 +353,28 @@ export function ProductPreview() {
                     </div>
                   ))}
                 </dl>
+
+                <div className="mt-5 rounded-xl border border-[#DFE7E0] bg-white p-4">
+                  <div className="flex items-center justify-between border-b border-[#DFE7E0] pb-2.5">
+                    <span className="text-xs font-semibold text-[#0B302A]">{currentTab.previewTitle}</span>
+                    <span className="rounded border border-[#DFE7E0] bg-[#F2F6F1] px-2 py-0.5 text-[10px] font-medium uppercase text-[#64736B]">
+                      Sample UI
+                    </span>
+                  </div>
+                  <div className="mt-2 divide-y divide-[#DFE7E0]">
+                    {currentTab.previewRows.map((row) => (
+                      <div key={row.left} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
+                        <div>
+                          <div className="font-semibold text-[#16231E]">{row.left}</div>
+                          <div className="text-[11px] text-[#64736B]">{row.middle}</div>
+                        </div>
+                        <span className="font-mono text-xs font-semibold text-[#245D4D] tabular-nums">
+                          {row.right}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div className="mt-6 pt-4 border-t border-[#DFE7E0]">
@@ -260,35 +388,45 @@ export function ProductPreview() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#DFE7E0] bg-white p-5">
-              <div className="flex items-center justify-between border-b border-[#DFE7E0] pb-3">
-                <span className="text-xs font-semibold text-[#0B302A]">{currentTab.previewTitle}</span>
-                <span className="rounded border border-[#DFE7E0] bg-[#F2F6F1] px-2 py-0.5 text-[10px] font-medium uppercase text-[#64736B]">
-                  Sample UI
-                </span>
-              </div>
-              <div className="mt-3 divide-y divide-[#DFE7E0]">
-                {currentTab.previewRows.map((row) => (
-                  <div key={row.left} className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs">
-                    <div>
-                      <div className="font-semibold text-[#16231E]">{row.left}</div>
-                      <div className="text-[11px] text-[#64736B]">{row.middle}</div>
-                    </div>
-                    <span className="font-mono text-xs font-semibold text-[#245D4D] tabular-nums">
-                      {row.right}
-                    </span>
-                  </div>
-                ))}
+            <div className="flex flex-col justify-between rounded-xl border border-[#DFE7E0] bg-white p-4">
+              <div>
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[#0B302A]">
+                    Verified Workspace Screen ({currentTab.label})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxScreen({ src: currentTab.screenshot, title: currentTab.screenshotAlt })
+                    }
+                    className="inline-flex items-center gap-1 rounded border border-[#DFE7E0] bg-[#F2F6F1] px-2 py-1 text-[10px] font-semibold text-[#0B302A] hover:border-[#245D4D]"
+                  >
+                    <Maximize2 className="h-3 w-3" /> Enlarge
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxScreen({ src: currentTab.screenshot, title: currentTab.screenshotAlt })
+                  }
+                  className="group relative block w-full overflow-hidden rounded-lg border border-[#DFE7E0] bg-[#0B302A]"
+                >
+                  <img
+                    src={currentTab.screenshot}
+                    alt={currentTab.screenshotAlt}
+                    className="w-full object-cover transition duration-300 group-hover:scale-[1.01]"
+                  />
+                </button>
               </div>
               <p className="mt-3 text-[11px] text-[#64736B]">
-                Illustrative interface representation. Public previews never query private organization databases.
+                High-resolution platform capture from live Kivora workspace. Public previews never query private customer databases.
               </p>
             </div>
           </div>
         </div>
 
         {/* Part 2: Portfolio Intelligence Multi-Mode Switcher + ECharts Analytics */}
-        <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
+        <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
           <div className="rounded-xl border border-[#DFE7E0] bg-[#F2F6F1]/70 p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DFE7E0] pb-4">
               <div>
@@ -413,31 +551,164 @@ export function ProductPreview() {
             </div>
           </div>
 
-          <ResilienceEChart
-            title="Illustrative 7-Day Precipitation & Temperature Trajectory"
-            subtitle="Apache ECharts preview showing how forecast units, legends, and dual axes render in Kivora"
-            xLabels={["Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7"]}
-            yAxisLeftLabel="Rain (mm)"
-            yAxisRightLabel="Temp (°C)"
-            series={[
-              {
-                name: "Precipitation (mm)",
-                type: "bar",
-                color: "#3679A8",
-                data: [12, 34, 48, 22, 8, 4, 16],
-                yAxisIndex: 0,
-              },
-              {
-                name: "Max Temp (°C)",
-                type: "line",
-                color: "#DDA94F",
-                data: [31, 30, 29, 32, 35, 36, 34],
-                yAxisIndex: 1,
-              },
-            ]}
-          />
+          <div className="space-y-4">
+            <ResilienceEChart
+              title="Illustrative 7-Day Precipitation & Temperature Trajectory"
+              subtitle="Apache ECharts dual-axis visualization showing forecast units and hazard trends"
+              xLabels={["Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7"]}
+              yAxisLeftLabel="Rain (mm)"
+              yAxisRightLabel="Temp (°C)"
+              series={[
+                {
+                  name: "Precipitation (mm)",
+                  type: "bar",
+                  color: "#3679A8",
+                  data: [12, 34, 48, 22, 8, 4, 16],
+                  yAxisIndex: 0,
+                },
+                {
+                  name: "Max Temp (°C)",
+                  type: "line",
+                  color: "#DDA94F",
+                  data: [31, 30, 29, 32, 35, 36, 34],
+                  yAxisIndex: 1,
+                },
+              ]}
+            />
+          </div>
+        </div>
+
+        {/* Part 3: Complete 10-Screen Platform Visual Showcase */}
+        <div className="rounded-2xl border border-[#DFE7E0] bg-[#F2F6F1]/75 p-6 lg:p-8">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DFE7E0] pb-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#245D4D]">
+                Platform Visual Showcase · 10 Screens
+              </p>
+              <h3 className="mt-1.5 font-display text-2xl font-bold text-[#0B302A]">
+                Explore every screen of the Kivora platform
+              </h3>
+              <p className="mt-1 max-w-2xl text-xs leading-5 text-[#64736B]">
+                Inspect the verified public pages and authenticated operational views—from orbital telemetry and RiskMap exploration to Kanban mitigation tracking and PDF/CSV reporting.
+              </p>
+            </div>
+            <Link
+              href={currentScreen.route}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B302A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#245D4D]"
+            >
+              <span>Visit {currentScreen.route}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-[0.42fr_0.58fr] lg:items-start">
+            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
+              {SHOWCASE_GALLERY.map((item, idx) => {
+                const selected = idx === activeScreenIdx;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveScreenIdx(idx)}
+                    className={`flex items-start gap-3 rounded-lg border px-3.5 py-2.5 text-left transition ${
+                      selected
+                        ? "border-[#0B302A] bg-[#0B302A] text-white"
+                        : "border-[#DFE7E0] bg-white text-[#16231E] hover:border-[#245D4D]"
+                    }`}
+                  >
+                    <span
+                      className={`mt-0.5 font-mono text-xs font-semibold tabular-nums ${
+                        selected ? "text-[#BBD8C4]" : "text-[#245D4D]"
+                      }`}
+                    >
+                      {item.id}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold">{item.title}</div>
+                      <div
+                        className={`mt-0.5 truncate text-[11px] ${
+                          selected ? "text-white/75" : "text-[#64736B]"
+                        }`}
+                      >
+                        {item.summary}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="rounded-xl border border-[#DFE7E0] bg-white p-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="font-mono text-[11px] font-semibold text-[#245D4D]">
+                    Screen {currentScreen.id} / 10
+                  </span>
+                  <h4 className="font-display text-base font-bold text-[#0B302A]">
+                    {currentScreen.title}
+                  </h4>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxScreen({ src: currentScreen.src, title: currentScreen.title })
+                  }
+                  className="inline-flex items-center gap-1 rounded border border-[#DFE7E0] bg-[#F2F6F1] px-2.5 py-1 text-[11px] font-semibold text-[#0B302A] hover:border-[#245D4D]"
+                >
+                  <Maximize2 className="h-3.5 w-3.5" /> Full Size
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setLightboxScreen({ src: currentScreen.src, title: currentScreen.title })
+                }
+                className="block w-full overflow-hidden rounded-lg border border-[#DFE7E0] bg-[#0B302A]"
+              >
+                <img
+                  src={currentScreen.src}
+                  alt={currentScreen.title}
+                  className="w-full object-cover"
+                />
+              </button>
+              <p className="mt-3 text-xs text-[#64736B]">{currentScreen.summary}</p>
+            </div>
+          </div>
         </div>
       </div>
+
+      {/* Screenshot Lightbox Modal */}
+      {lightboxScreen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxScreen.title}
+          onClick={() => setLightboxScreen(null)}
+        >
+          <div
+            className="relative max-h-[90vh] w-full max-w-5xl overflow-hidden rounded-2xl border border-white/15 bg-[#0B302A] p-3 text-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-2 flex items-center justify-between px-2">
+              <span className="text-xs font-semibold text-[#BBD8C4]">{lightboxScreen.title}</span>
+              <button
+                type="button"
+                onClick={() => setLightboxScreen(null)}
+                aria-label="Close image preview"
+                className="rounded-md border border-white/20 p-1 text-white hover:bg-white/10"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <img
+              src={lightboxScreen.src}
+              alt={lightboxScreen.title}
+              className="max-h-[80vh] w-full rounded-lg object-contain"
+            />
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

@@ -11,8 +11,6 @@
 | Resource | Link | Description |
 | :--- | :--- | :--- |
 | **GitHub Repository** | [https://github.com/shabbirmai124/Kivora](https://github.com/shabbirmai124/Kivora) | Full monorepo source code (`apps/web` Next.js + `apps/api` Python FastAPI) |
-| **Live Preview Platform** | [https://ais-dev-apdz3sflje6m6sr46celxt-941080993965.asia-southeast1.run.app](https://ais-dev-apdz3sflje6m6sr46celxt-941080993965.asia-southeast1.run.app) | Interactive web platform with live Open-Meteo & GloFAS telemetry |
-| **Live Shared Deployment** | [https://ais-pre-apdz3sflje6m6sr46celxt-941080993965.asia-southeast1.run.app](https://ais-pre-apdz3sflje6m6sr46celxt-941080993965.asia-southeast1.run.app) | Shared hosted staging preview |
 | **Open-Meteo Forecast API** | [https://open-meteo.com/](https://open-meteo.com/) | Live 7-day temperature, precipitation, and 10m wind-gust telemetry (CC BY 4.0) |
 | **GloFAS Flood API** | [https://www.globalfloods.eu/](https://www.globalfloods.eu/) | Copernicus Emergency Management hydrological discharge monitoring (`m³/s`) |
 | **Copernicus ERA5 Archive** | [https://cds.climate.copernicus.eu/](https://cds.climate.copernicus.eu/) | Multi-year historical baseline reanalysis datasets |
@@ -155,7 +153,7 @@ Both `apps/web/src/app/api/v1/*` and `apps/api/app/api/routes/*` serve consisten
 - `POST /api/v1/properties/{id}/assessments` & `GET /api/v1/assessments/map-geojson` — Live hazard assessment engine & MapLibre GeoJSON output
 - `GET/POST/PATCH /api/v1/assets`, `/findings`, `/actions`, `/inspections`, `/maintenance` — Full resilience operations workflow
 - `GET /api/v1/properties/{id}/reports/pdf` & `/csv` — Authorized PDF dossiers & CSV ledger exports
-- `POST /api/v1/properties/{id}/advisor` — Site-grounded resilience Q&A
+- `POST /api/v1/properties/{id}/advisor/ask` — Site-grounded resilience Q&A
 - `GET /api/v1/notifications`, `/search`, `/audit-logs`, `/organizations/settings` — Proactive alert inbox, instant search, immutable audit trails, and team administration
 
 ### RBAC Permissions

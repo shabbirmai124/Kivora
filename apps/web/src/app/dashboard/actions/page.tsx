@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Columns3, Plus, Table2 } from "lucide-react";
+import { Calendar, Columns3, Plus, Table2 } from "lucide-react";
 import { RiskBadge } from "@/components/RiskBadge";
 import { apiFetch } from "@/lib/api";
 import type { ActionOut, PropertyOut } from "@/lib/types";
@@ -19,7 +19,7 @@ export default function ActionsPlannerPage() {
   const [properties, setProperties] = useState<PropertyOut[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
-  const [viewMode, setViewMode] = useState<"table" | "board">("table");
+  const [viewMode, setViewMode] = useState<"table" | "board" | "calendar">("table");
   const [showCreate, setShowCreate] = useState(false);
 
   const [propertyId, setPropertyId] = useState("");
@@ -132,6 +132,15 @@ export default function ActionsPlannerPage() {
               }`}
             >
               <Columns3 className="h-3.5 w-3.5" /> Board
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("calendar")}
+              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 font-medium ${
+                viewMode === "calendar" ? "bg-[#0B302A] text-white" : "text-[#64736B] hover:text-[#0B302A]"
+              }`}
+            >
+              <Calendar className="h-3.5 w-3.5" /> Calendar
             </button>
           </div>
 
@@ -350,7 +359,7 @@ export default function ActionsPlannerPage() {
             </table>
           </div>
         </div>
-      ) : (
+      ) : viewMode === "board" ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {STATUS_COLUMNS.map((col) => {
             const colItems = actions.filter((a) => a.status === col.key);
@@ -414,6 +423,64 @@ export default function ActionsPlannerPage() {
               </div>
             );
           })}
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            {
+              title: "Overdue & Immediate",
+              tone: "border-[#F3C6C6] bg-[#FDF2F2]/60",
+              items: actions.filter((a) => isOverdue(a)),
+            },
+            {
+              title: "Scheduled Deadlines",
+              tone: "border-[#DFE7E0] bg-white",
+              items: [...actions]
+                .filter((a) => a.due_date && !isOverdue(a))
+                .sort((a, b) => new Date(a.due_date || 0).getTime() - new Date(b.due_date || 0).getTime()),
+            },
+            {
+              title: "Unscheduled Backlog",
+              tone: "border-[#DFE7E0] bg-[#F2F6F1]/50",
+              items: actions.filter((a) => !a.due_date),
+            },
+          ].map((bucket) => (
+            <div key={bucket.title} className={`rounded-xl border p-4 space-y-3 ${bucket.tone}`}>
+              <div className="flex items-center justify-between border-b border-[#DFE7E0] pb-2">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-[#0B302A]">
+                  {bucket.title}
+                </h2>
+                <span className="font-mono text-xs font-semibold text-[#64736B] tabular-nums">
+                  {bucket.items.length}
+                </span>
+              </div>
+              {bucket.items.length === 0 ? (
+                <p className="py-6 text-center text-[11px] text-[#64736B]">No actions in this timeframe</p>
+              ) : (
+                <div className="space-y-2.5">
+                  {bucket.items.map((act) => (
+                    <div key={act.id} className="rounded-lg border border-[#DFE7E0] bg-white p-3 space-y-1.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-xs font-semibold text-[#0B302A]">{act.title}</span>
+                        <RiskBadge tier={act.priority} />
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-[#64736B]">
+                        <Link
+                          href={`/dashboard/properties/${act.property_id}`}
+                          className="font-medium text-[#245D4D] hover:underline"
+                        >
+                          {act.property_name}
+                        </Link>
+                        <span className="font-mono">
+                          {act.due_date ? new Date(act.due_date).toLocaleDateString() : "No date set"}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       )}
     </div>

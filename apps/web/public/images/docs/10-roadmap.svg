@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-labelledby="title desc">
+<title id="title">Build the product in responsible stages</title><desc id="desc">Core workflow → production readiness → validated expansion</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0fdf4"/><stop offset="1" stop-color="#ecfeff"/></linearGradient><linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#052e2b"/><stop offset="1" stop-color="#064e3b"/></linearGradient></defs>
+<rect width="900" height="420" rx="28" fill="url(#bg)"/><circle cx="826" cy="57" r="110" fill="#d1fae5" opacity=".6"/><circle cx="69" cy="372" r="93" fill="#ccfbf1" opacity=".55"/>
+<rect x="34" y="34" width="832" height="352" rx="24" fill="#fff" stroke="#dbe7e3" stroke-width="2"/><rect x="34" y="34" width="13" height="352" rx="6" fill="url(#panel)"/>
+<text x="76" y="80" fill="#047857" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="3">KIVORA  /  10</text>
+<text x="76" y="133" fill="#0f172a" font-family="Arial,sans-serif" font-size="29" font-weight="700">Build the product in responsible stages</text>
+<text x="76" y="167" fill="#475569" font-family="Arial,sans-serif" font-size="16">Core workflow → production readiness → validated expansion</text>
+<path d="M486 222h244" stroke="#a7f3d0" stroke-width="7" stroke-linecap="round"/><g><circle cx="492" cy="222" r="24" fill="#047857"/><circle cx="607" cy="222" r="24" fill="#059669"/><circle cx="723" cy="222" r="24" fill="#0f766e"/></g><g stroke="#d1fae5" stroke-width="5" stroke-linecap="round"><path d="M480 222l8 8 15-17M595 222l8 8 15-17M711 222l8 8 15-17"/></g><rect x="468" y="276" width="70" height="13" rx="6" fill="#d1fae5"/><rect x="570" y="276" width="74" height="13" rx="6" fill="#a7f3d0"/><rect x="685" y="276" width="74" height="13" rx="6" fill="#99f6e4"/>
+<text x="76" y="340" fill="#64748b" font-family="Arial,sans-serif" font-size="12" letter-spacing="1.4">CLIMATE INTELLIGENCE  ·  RESILIENCE WORKSPACE</text>
+</svg>

@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Compass, Database, ExternalLink, Info, Layers, MapPin, RefreshCw, Search, X } from "lucide-react";
+import { ResilienceEChart } from "@/components/charts/resilience-echarts";
 import type { GeoJsonFeature } from "@/lib/types";
 import { DATA_PROVIDERS } from "@/content/methodology";
 
@@ -18,6 +19,13 @@ interface LiveExplorerTelemetry {
     dry_days_7d: number | null;
     river_discharge_m3s: number | null;
   };
+  daily_series?: Array<{
+    date: string;
+    precip_mm: number | null;
+    temp_max_c: number | null;
+    wind_gust_kmh: number | null;
+    river_discharge_m3s: number | null;
+  }>;
 }
 
 const LazyRiskMapCanvas = dynamic(
@@ -458,6 +466,42 @@ export function GlobalIntelligenceExplorer() {
             </div>
           </aside>
         </div>
+
+        {liveTelemetry?.daily_series && liveTelemetry.daily_series.length > 0 ? (
+          <div className="mt-6">
+            <ResilienceEChart
+              title={`7-Day Live Telemetry Forecast — ${selectedStation.name}`}
+              subtitle="Live Open-Meteo 7-day precipitation, peak temperature, and 10m wind-gust forecast (UTC)"
+              xLabels={liveTelemetry.daily_series.map((d) => d.date.slice(5))}
+              yAxisLeftLabel="Rain (mm)"
+              yAxisRightLabel="Temp (°C) / Wind (km/h)"
+              heightClass="h-[260px]"
+              series={[
+                {
+                  name: "Precipitation (mm)",
+                  type: "bar",
+                  color: "#3679A8",
+                  data: liveTelemetry.daily_series.map((d) => Number((d.precip_mm ?? 0).toFixed(1))),
+                  yAxisIndex: 0,
+                },
+                {
+                  name: "Peak Temp (°C)",
+                  type: "line",
+                  color: "#DDA94F",
+                  data: liveTelemetry.daily_series.map((d) => Number((d.temp_max_c ?? 0).toFixed(1))),
+                  yAxisIndex: 1,
+                },
+                {
+                  name: "Wind Gust (km/h)",
+                  type: "line",
+                  color: "#245D4D",
+                  data: liveTelemetry.daily_series.map((d) => Number((d.wind_gust_kmh ?? 0).toFixed(1))),
+                  yAxisIndex: 1,
+                },
+              ]}
+            />
+          </div>
+        ) : null}
 
         {/* Data Source Drawer Modal */}
         {providerDrawerOpen ? (

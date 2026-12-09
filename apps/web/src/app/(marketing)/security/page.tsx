@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { ShieldCheck, Lock, FileCheck2, Activity } from "lucide-react";
 import { buildMarketingMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd } from "@/lib/seo/structured-data";
 import { SecuritySection } from "@/components/marketing/security-section";
 import { ClosingCta } from "@/components/marketing/closing-cta";
 
@@ -52,8 +53,17 @@ const SECURITY_AREAS = [
 ];
 
 export default function SecurityPage() {
+  const breadcrumb = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Security & Governance", path: "/security" },
+  ]);
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+      />
       <section className="border-b border-[#DFE7E0] bg-[#0B302A] py-14 text-white lg:py-20 kivora-grid-surface">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#BBD8C4]">

@@ -1,6 +1,8 @@
 import React from "react";
 import type { Metadata } from "next";
 import { buildMarketingMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd } from "@/lib/seo/structured-data";
+import { ResilienceEChart } from "@/components/charts/resilience-echarts";
 import { ClosingCta } from "@/components/marketing/closing-cta";
 
 export const metadata: Metadata = buildMarketingMetadata({
@@ -34,8 +36,18 @@ const PILLARS = [
 ];
 
 export default function AssessmentMethodologyPage() {
+  const breadcrumb = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Data & Methodology", path: "/data-and-methodology" },
+    { name: "Assessment Methodology", path: "/data-and-methodology/assessment-methodology" },
+  ]);
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+      />
       <section className="border-b border-[#DFE7E0] bg-[#0B302A] py-14 text-white">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#BBD8C4]">
@@ -69,6 +81,27 @@ export default function AssessmentMethodologyPage() {
               </article>
             ))}
           </div>
+
+          <ResilienceEChart
+            title="Composite Weighting & Structural Vulnerability Sensitivity Model"
+            subtitle="Relative contribution of climate signals vs. facility modifiers across the 0–100 hazard index"
+            xLabels={["Flood", "Extreme Heat", "Storm & Wind", "Drought"]}
+            yAxisLeftLabel="Weight (%)"
+            series={[
+              {
+                name: "Environmental Signal Weight (%)",
+                type: "bar",
+                color: "#245D4D",
+                data: [62, 68, 65, 72],
+              },
+              {
+                name: "Facility Attribute Modifier (%)",
+                type: "bar",
+                color: "#DDA94F",
+                data: [38, 32, 35, 28],
+              },
+            ]}
+          />
 
           <div className="rounded-xl border border-[#DFE7E0] bg-white p-6">
             <h2 className="font-display text-lg font-bold text-[#0B302A]">Confidence &amp; Tier Thresholds</h2>

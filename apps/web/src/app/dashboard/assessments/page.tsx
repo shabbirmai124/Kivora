@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Activity, ArrowRight, Play, ShieldCheck } from "lucide-react";
 import { RiskBadge } from "@/components/RiskBadge";
+import { ResilienceEChart } from "@/components/charts/resilience-echarts";
 import { apiFetch } from "@/lib/api";
 import type { PropertyOut, RiskAssessmentOut } from "@/lib/types";
 
@@ -154,7 +155,29 @@ export default function AssessmentsWorkspacePage() {
               No assessment snapshots recorded for this property yet.
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-4">
+              <ResilienceEChart
+                title="Multi-Hazard Pillar Comparison (Latest vs. Baseline)"
+                subtitle="Visual breakdown of Flood, Extreme Heat, Storm & Drought scores (0–100)"
+                xLabels={["Flood", "Extreme Heat", "Storm & Wind", "Drought", "Overall"]}
+                yAxisLeftLabel="Score (0–100)"
+                heightClass="h-[220px]"
+                series={[
+                  {
+                    name: "Latest Assessment",
+                    type: "bar",
+                    color: "#245D4D",
+                    data: [
+                      Number(history[0].flood_score.toFixed(1)),
+                      Number(history[0].heat_score.toFixed(1)),
+                      Number(history[0].storm_score.toFixed(1)),
+                      Number(history[0].drought_score.toFixed(1)),
+                      Number(history[0].overall_score.toFixed(1)),
+                    ],
+                  },
+                ]}
+              />
+              <div className="space-y-3">
               {history.map((item) => (
                 <div key={item.id} className="rounded-lg border border-[#DFE7E0] p-4 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -188,6 +211,7 @@ export default function AssessmentsWorkspacePage() {
                   </div>
                 </div>
               ))}
+              </div>
             </div>
           )}
         </div>

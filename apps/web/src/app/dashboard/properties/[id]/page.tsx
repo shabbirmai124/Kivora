@@ -16,6 +16,7 @@ import { AdvisorDrawer } from "@/components/AdvisorDrawer";
 import { ForecastChart } from "@/components/ForecastChart";
 import { ProvenancePanel } from "@/components/ProvenancePanel";
 import { RiskBadge } from "@/components/RiskBadge";
+import { ResilienceEChart } from "@/components/charts/resilience-echarts";
 import { apiFetch, downloadAuthorizedFile } from "@/lib/api";
 import type {
   ActionOut,
@@ -225,9 +226,11 @@ export default function PropertyDetailPage() {
           <button
             type="button"
             onClick={() =>
-              downloadAuthorizedFile(
+              void downloadAuthorizedFile(
                 `/properties/${propertyId}/reports/pdf`,
                 `kivora-report-${property.name.toLowerCase().replace(/\s+/g, "-")}.pdf`
+              ).catch((err) =>
+                setError(err instanceof Error ? err.message : "Failed to download PDF report.")
               )
             }
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#DFE7E0] bg-white px-3.5 py-2 text-xs font-semibold text-[#16231E] hover:bg-[#F2F6F1]"
@@ -237,9 +240,11 @@ export default function PropertyDetailPage() {
           <button
             type="button"
             onClick={() =>
-              downloadAuthorizedFile(
+              void downloadAuthorizedFile(
                 `/properties/${propertyId}/reports/csv`,
                 `kivora-data-${property.name.toLowerCase().replace(/\s+/g, "-")}.csv`
+              ).catch((err) =>
+                setError(err instanceof Error ? err.message : "Failed to download CSV export.")
               )
             }
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#DFE7E0] bg-white px-3.5 py-2 text-xs font-semibold text-[#16231E] hover:bg-[#F2F6F1]"
@@ -350,7 +355,61 @@ export default function PropertyDetailPage() {
                 ))}
               </div>
 
-              <ForecastChart series={latest.forecast_series} />
+              <div className="grid gap-6 lg:grid-cols-2">
+                <ForecastChart series={latest.forecast_series} />
+                <ResilienceEChart
+                  title="Multi-Hazard Pillar Profile"
+                  subtitle="Normalized 0–100 exposure scores combining environmental telemetry & site modifiers"
+                  xLabels={["Flood", "Extreme Heat", "Storm & Wind", "Drought"]}
+                  yAxisLeftLabel="Score (0–100)"
+                  heightClass="h-[260px]"
+                  series={[
+                    {
+                      name: "Exposure Score",
+                      type: "bar",
+                      color: "#245D4D",
+                      data: [
+                        Number(latest.flood_score.toFixed(1)),
+                        Number(latest.heat_score.toFixed(1)),
+                        Number(latest.storm_score.toFixed(1)),
+                        Number(latest.drought_score.toFixed(1)),
+                      ],
+                    },
+                  ]}
+                />
+              </div>
+
+              {assessments.length > 1 ? (
+                <ResilienceEChart
+                  title="Assessment Exposure Trend Over Time"
+                  subtitle="Chronological comparison across recorded property assessments"
+                  xLabels={[...assessments]
+                    .reverse()
+                    .map((a) => new Date(a.assessed_at).toLocaleDateString())}
+                  yAxisLeftLabel="Score (0–100)"
+                  heightClass="h-[240px]"
+                  series={[
+                    {
+                      name: "Overall Risk",
+                      type: "line",
+                      color: "#0B302A",
+                      data: [...assessments].reverse().map((a) => Number(a.overall_score.toFixed(1))),
+                    },
+                    {
+                      name: "Flood",
+                      type: "line",
+                      color: "#3679A8",
+                      data: [...assessments].reverse().map((a) => Number(a.flood_score.toFixed(1))),
+                    },
+                    {
+                      name: "Heat",
+                      type: "line",
+                      color: "#DDA94F",
+                      data: [...assessments].reverse().map((a) => Number(a.heat_score.toFixed(1))),
+                    },
+                  ]}
+                />
+              ) : null}
             </>
           ) : (
             <div className="rounded-xl border border-dashed border-[#DFE7E0] bg-white p-8 text-center">

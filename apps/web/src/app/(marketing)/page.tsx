@@ -1,7 +1,11 @@
 import React from "react";
 import type { Metadata } from "next";
 import { buildMarketingMetadata } from "@/lib/seo/metadata";
-import { buildOrganizationJsonLd, buildWebsiteJsonLd } from "@/lib/seo/structured-data";
+import {
+  buildOrganizationJsonLd,
+  buildSoftwareApplicationJsonLd,
+  buildWebsiteJsonLd,
+} from "@/lib/seo/structured-data";
 import { HeroSection } from "@/components/marketing/hero-section";
 import { ProductPreview } from "@/components/marketing/product-preview";
 import { HomeDirectoryHub } from "@/components/marketing/home-directory-hub";
@@ -17,12 +21,15 @@ export const metadata: Metadata = buildMarketingMetadata({
 export default function HomePage() {
   const orgJsonLd = buildOrganizationJsonLd();
   const websiteJsonLd = buildWebsiteJsonLd();
+  const softwareJsonLd = buildSoftwareApplicationJsonLd();
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([orgJsonLd, websiteJsonLd]) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([orgJsonLd, websiteJsonLd, softwareJsonLd]),
+        }}
       />
       <HeroSection />
       <ProductPreview />

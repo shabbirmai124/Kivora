@@ -70,26 +70,54 @@ export default function ReportsPage() {
       ) : null}
 
       {properties.length > 0 ? (
-        <ResilienceEChart
-          title="Open vs. Completed Resilience Actions by Property"
-          subtitle="Live mitigation execution snapshot generated from organizational records"
-          xLabels={properties.map((p) => p.name)}
-          yAxisLeftLabel="Action Count"
-          series={[
-            {
-              name: "Open Actions",
-              type: "bar",
-              color: "#DDA94F",
-              data: properties.map((p) => p.open_actions_count),
-            },
-            {
-              name: "Completed Actions",
-              type: "bar",
-              color: "#27764F",
-              data: properties.map((p) => p.completed_actions_count),
-            },
-          ]}
-        />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <ResilienceEChart
+            title="Open vs. Completed Resilience Actions by Property"
+            subtitle="Live mitigation execution snapshot generated from organizational records"
+            xLabels={properties.map((p) => p.name)}
+            yAxisLeftLabel="Action Count"
+            series={[
+              {
+                name: "Open Actions",
+                type: "bar",
+                color: "#DDA94F",
+                data: properties.map((p) => p.open_actions_count),
+              },
+              {
+                name: "Completed Actions",
+                type: "bar",
+                color: "#27764F",
+                data: properties.map((p) => p.completed_actions_count),
+              },
+            ]}
+          />
+          <ResilienceEChart
+            title="Latest Property Hazard Scores (Flood vs. Heat vs. Overall)"
+            subtitle="Normalized 0–100 exposure distribution across portfolio properties"
+            xLabels={properties.map((p) => p.name)}
+            yAxisLeftLabel="Score (0–100)"
+            series={[
+              {
+                name: "Flood",
+                type: "bar",
+                color: "#3679A8",
+                data: properties.map((p) => Number((p.latest_assessment?.flood_score || 0).toFixed(1))),
+              },
+              {
+                name: "Heat",
+                type: "bar",
+                color: "#C64D4D",
+                data: properties.map((p) => Number((p.latest_assessment?.heat_score || 0).toFixed(1))),
+              },
+              {
+                name: "Overall Risk",
+                type: "line",
+                color: "#0B302A",
+                data: properties.map((p) => Number((p.latest_assessment?.overall_score || 0).toFixed(1))),
+              },
+            ]}
+          />
+        </div>
       ) : null}
 
       <section className="overflow-hidden rounded-xl border border-[#DFE7E0] bg-white">

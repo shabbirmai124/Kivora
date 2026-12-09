@@ -161,26 +161,70 @@ export default function DashboardOverviewPage() {
       </div>
 
       {assessedProps.length > 0 ? (
-        <ResilienceEChart
-          title="Portfolio Overall Exposure Scores (Latest Assessments)"
-          subtitle="Live scores computed from organizational property assessments (0–100 scale)"
-          xLabels={assessedProps.map((p) => p.name)}
-          yAxisLeftLabel="Score (0–100)"
-          series={[
-            {
-              name: "Overall Exposure Score",
-              type: "bar",
-              color: "#245D4D",
-              data: assessedProps.map((p) => Number((p.latest_assessment?.overall_score || 0).toFixed(1))),
-            },
-            {
-              name: "Open Actions",
-              type: "line",
-              color: "#DDA94F",
-              data: assessedProps.map((p) => p.open_actions_count),
-            },
-          ]}
-        />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <ResilienceEChart
+            title="Portfolio Exposure Scores vs. Open Actions"
+            subtitle="Live scores computed from organizational property assessments (0–100 scale)"
+            xLabels={assessedProps.map((p) => p.name)}
+            yAxisLeftLabel="Score (0–100)"
+            yAxisRightLabel="Actions"
+            series={[
+              {
+                name: "Overall Exposure Score",
+                type: "bar",
+                color: "#245D4D",
+                data: assessedProps.map((p) => Number((p.latest_assessment?.overall_score || 0).toFixed(1))),
+                yAxisIndex: 0,
+              },
+              {
+                name: "Open Actions",
+                type: "line",
+                color: "#DDA94F",
+                data: assessedProps.map((p) => p.open_actions_count),
+                yAxisIndex: 1,
+              },
+            ]}
+          />
+          <ResilienceEChart
+            title="Portfolio Average Hazard Exposure by Pillar"
+            subtitle="Mean 0–100 exposure index across assessed properties"
+            xLabels={["Flood", "Extreme Heat", "Storm & Wind", "Drought"]}
+            yAxisLeftLabel="Avg Score"
+            series={[
+              {
+                name: "Mean Portfolio Score",
+                type: "bar",
+                color: "#3679A8",
+                data: [
+                  Number(
+                    (
+                      assessedProps.reduce((sum, p) => sum + (p.latest_assessment?.flood_score || 0), 0) /
+                      assessedProps.length
+                    ).toFixed(1)
+                  ),
+                  Number(
+                    (
+                      assessedProps.reduce((sum, p) => sum + (p.latest_assessment?.heat_score || 0), 0) /
+                      assessedProps.length
+                    ).toFixed(1)
+                  ),
+                  Number(
+                    (
+                      assessedProps.reduce((sum, p) => sum + (p.latest_assessment?.storm_score || 0), 0) /
+                      assessedProps.length
+                    ).toFixed(1)
+                  ),
+                  Number(
+                    (
+                      assessedProps.reduce((sum, p) => sum + (p.latest_assessment?.drought_score || 0), 0) /
+                      assessedProps.length
+                    ).toFixed(1)
+                  ),
+                ],
+              },
+            ]}
+          />
+        </div>
       ) : null}
 
       <div className="rounded-xl border border-[#DFE7E0] bg-white p-5">

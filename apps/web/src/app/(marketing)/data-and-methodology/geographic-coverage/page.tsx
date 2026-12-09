@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { COVERAGE_REGIONS } from "@/content/methodology";
 import { buildMarketingMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd } from "@/lib/seo/structured-data";
 import { ClosingCta } from "@/components/marketing/closing-cta";
 
 export const metadata: Metadata = buildMarketingMetadata({
@@ -12,8 +13,18 @@ export const metadata: Metadata = buildMarketingMetadata({
 });
 
 export default function GeographicCoveragePage() {
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Data & Methodology", path: "/data-and-methodology" },
+    { name: "Geographic Coverage", path: "/data-and-methodology/geographic-coverage" },
+  ]);
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <section className="border-b border-[#DFE7E0] bg-[#0B302A] py-14 text-white">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#BBD8C4]">

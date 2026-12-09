@@ -27,6 +27,10 @@ export interface LatestRiskBrief {
   assessed_at: string;
   overall_score: number;
   overall_tier: string;
+  flood_score?: number;
+  heat_score?: number;
+  storm_score?: number;
+  drought_score?: number;
   flood_tier: string;
   heat_tier: string;
   storm_tier: string;

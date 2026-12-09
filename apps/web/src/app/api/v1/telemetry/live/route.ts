@@ -5,6 +5,14 @@ interface LiveTelemetryCacheEntry {
   payload: Record<string, unknown>;
 }
 
+interface DailyTelemetryPoint {
+  date: string;
+  precip_mm: number | null;
+  temp_max_c: number | null;
+  wind_gust_kmh: number | null;
+  river_discharge_m3s: number | null;
+}
+
 const telemetryCache = new Map<string, LiveTelemetryCacheEntry>();
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -41,17 +49,28 @@ export async function GET(req: Request) {
     let dryDaysCount: number | null = null;
     let weatherStatus: "available" | "unavailable" = "unavailable";
 
+    let weatherDates: string[] = [];
+    let weatherTemps: Array<number | null> = [];
+    let weatherRains: Array<number | null> = [];
+    let weatherGusts: Array<number | null> = [];
+
     if (weatherRes.status === "fulfilled" && weatherRes.value.ok) {
       const data = (await weatherRes.value.json()) as {
         daily?: {
+          time?: string[];
           temperature_2m_max?: Array<number | null>;
           precipitation_sum?: Array<number | null>;
           wind_gusts_10m_max?: Array<number | null>;
         };
       };
-      const temps = (data.daily?.temperature_2m_max || []).filter((n): n is number => typeof n === "number");
-      const rains = (data.daily?.precipitation_sum || []).filter((n): n is number => typeof n === "number");
-      const gusts = (data.daily?.wind_gusts_10m_max || []).filter((n): n is number => typeof n === "number");
+      weatherDates = data.daily?.time || [];
+      weatherTemps = data.daily?.temperature_2m_max || [];
+      weatherRains = data.daily?.precipitation_sum || [];
+      weatherGusts = data.daily?.wind_gusts_10m_max || [];
+
+      const temps = weatherTemps.filter((n): n is number => typeof n === "number");
+      const rains = weatherRains.filter((n): n is number => typeof n === "number");
+      const gusts = weatherGusts.filter((n): n is number => typeof n === "number");
 
       if (temps.length > 0 || rains.length > 0 || gusts.length > 0) {
         weatherStatus = "available";
@@ -64,16 +83,30 @@ export async function GET(req: Request) {
 
     let riverDischargeM3s: number | null = null;
     let floodStatus: "available" | "unavailable" = "unavailable";
+    let floodDates: string[] = [];
+    let floodVals: Array<number | null> = [];
+
     if (floodRes.status === "fulfilled" && floodRes.value.ok) {
       const fData = (await floodRes.value.json()) as {
-        daily?: { river_discharge?: Array<number | null> };
+        daily?: { time?: string[]; river_discharge?: Array<number | null> };
       };
-      const vals = (fData.daily?.river_discharge || []).filter((n): n is number => typeof n === "number");
+      floodDates = fData.daily?.time || [];
+      floodVals = fData.daily?.river_discharge || [];
+      const vals = floodVals.filter((n): n is number => typeof n === "number");
       if (vals.length > 0) {
         floodStatus = "available";
         riverDischargeM3s = Number(Math.max(...vals).toFixed(1));
       }
     }
+
+    const dates = weatherDates.length > 0 ? weatherDates : floodDates;
+    const dailySeries: DailyTelemetryPoint[] = dates.map((date, idx) => ({
+      date,
+      precip_mm: typeof weatherRains[idx] === "number" ? Number(weatherRains[idx].toFixed(1)) : null,
+      temp_max_c: typeof weatherTemps[idx] === "number" ? Number(weatherTemps[idx].toFixed(1)) : null,
+      wind_gust_kmh: typeof weatherGusts[idx] === "number" ? Number(weatherGusts[idx].toFixed(1)) : null,
+      river_discharge_m3s: typeof floodVals[idx] === "number" ? Number(floodVals[idx].toFixed(1)) : null,
+    }));
 
     const payload = {
       label,
@@ -89,6 +122,7 @@ export async function GET(req: Request) {
         dry_days_7d: dryDaysCount,
         river_discharge_m3s: riverDischargeM3s,
       },
+      daily_series: dailySeries,
       sources: [
         {
           name: "Open-Meteo Forecast API",

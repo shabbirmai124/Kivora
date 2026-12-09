@@ -9,7 +9,7 @@ import {
   type ResourceCollection,
 } from "@/content/resources";
 import { buildMarketingMetadata } from "@/lib/seo/metadata";
-import { buildBreadcrumbJsonLd } from "@/lib/seo/structured-data";
+import { buildArticleJsonLd, buildBreadcrumbJsonLd } from "@/lib/seo/structured-data";
 
 export function generateStaticParams() {
   return RESOURCE_ARTICLES.map((art) => ({
@@ -51,17 +51,27 @@ export default async function ResourceArticlePage({
   if (!article) notFound();
 
   const related = RESOURCE_ARTICLES.filter((a) => article.relatedSlugs.includes(a.slug));
+  const articlePath = `/resources/${article.collection}/${article.slug}`;
   const breadcrumb = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
     { name: "Resources", path: "/resources" },
-    { name: article.title, path: `/resources/${article.collection}/${article.slug}` },
+    { name: article.title, path: articlePath },
   ]);
+  const articleJsonLd = buildArticleJsonLd({
+    title: article.title,
+    description: article.summary,
+    path: articlePath,
+    author: article.author,
+    publishedAt: article.publishedAt,
+    updatedAt: article.updatedAt,
+    section: article.category,
+  });
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumb, articleJsonLd]) }}
       />
       <article className="py-14">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">

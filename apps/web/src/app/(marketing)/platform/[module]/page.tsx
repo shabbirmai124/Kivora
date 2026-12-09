@@ -9,6 +9,33 @@ import { buildBreadcrumbJsonLd } from "@/lib/seo/structured-data";
 import { GlobalIntelligenceExplorer } from "@/features/marketing/home/global-intelligence-explorer";
 import { ClosingCta } from "@/components/marketing/closing-cta";
 
+const MODULE_SCREENSHOTS: Record<string, { src: string; caption: string }> = {
+  intelligence: {
+    src: "/images/screens/01-hero-orbital-telemetry.png",
+    caption: "Live orbital environmental telemetry synced with Open-Meteo & GloFAS feeds",
+  },
+  "risk-map": {
+    src: "/images/screens/04-global-intelligence-explorer.png",
+    caption: "Global Intelligence Explorer & interactive MapLibre spatial layer",
+  },
+  assessments: {
+    src: "/images/screens/07-property-dossier-ai.png",
+    caption: "Facility-level multi-hazard assessment dossier & 7-day forecast charts",
+  },
+  "action-management": {
+    src: "/images/screens/08-actions-kanban-board.png",
+    caption: "Corrective action planner with Table, Kanban Board, and Deadline views",
+  },
+  inspections: {
+    src: "/images/screens/09-inspections-maintenance.png",
+    caption: "Preventative asset maintenance intervals and field inspection register",
+  },
+  reporting: {
+    src: "/images/screens/10-reports-analytics-export.png",
+    caption: "Portfolio resilience analytics with PDF dossiers and RFC 4180 CSV exports",
+  },
+};
+
 export function generateStaticParams() {
   return Object.keys(PLATFORM_MODULES).map((module) => ({ module }));
 }
@@ -31,6 +58,7 @@ export async function generateMetadata({
     title: spec.title,
     description: spec.headline,
     path: `/platform/${spec.slug}`,
+    imagePath: MODULE_SCREENSHOTS[spec.slug]?.src,
   });
 }
 
@@ -50,6 +78,7 @@ export default async function PlatformModulePage({
   ]);
 
   const showInteractiveExplorer = spec.slug === "risk-map" || spec.slug === "intelligence";
+  const screenshot = MODULE_SCREENSHOTS[spec.slug];
 
   return (
     <>
@@ -58,20 +87,35 @@ export default async function PlatformModulePage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
       />
       <section className="border-b border-[#DFE7E0] bg-[#0B302A] py-14 text-white lg:py-20 kivora-grid-surface">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <Link
-            href="/platform"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#BBD8C4] hover:text-white"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to Platform Overview
-          </Link>
-          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-[#BBD8C4]">
-            {spec.navLabel}
-          </p>
-          <h1 className="mt-2 max-w-3xl font-display text-3xl font-bold tracking-tight sm:text-5xl">
-            {spec.title}
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-white/80">{spec.headline}</p>
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+          <div>
+            <Link
+              href="/platform"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#BBD8C4] hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to Platform Overview
+            </Link>
+            <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-[#BBD8C4]">
+              {spec.navLabel}
+            </p>
+            <h1 className="mt-2 max-w-3xl font-display text-3xl font-bold tracking-tight sm:text-5xl">
+              {spec.title}
+            </h1>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-white/80">{spec.headline}</p>
+          </div>
+
+          {screenshot ? (
+            <figure className="overflow-hidden rounded-xl border border-white/15 bg-[#103A33] p-2.5 shadow-2xl">
+              <img
+                src={screenshot.src}
+                alt={screenshot.caption}
+                className="w-full rounded-lg border border-white/10 object-cover"
+              />
+              <figcaption className="mt-2 px-1 text-[11px] text-[#BBD8C4]">
+                {screenshot.caption}
+              </figcaption>
+            </figure>
+          ) : null}
         </div>
       </section>
 

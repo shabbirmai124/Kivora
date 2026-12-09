@@ -92,7 +92,7 @@ export function DesktopNavigation() {
         const isCurrentSection =
           pathname === group.href ||
           group.items.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
-        const alignRight = group.id === "company";
+        const alignRight = group.id === "company" || group.id === "resources";
 
         return (
           <div

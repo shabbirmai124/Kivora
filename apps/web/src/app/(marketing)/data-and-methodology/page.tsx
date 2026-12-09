@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { buildMarketingMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd } from "@/lib/seo/structured-data";
 import { DataTransparencySection } from "@/components/marketing/data-transparency-section";
 import { ClosingCta } from "@/components/marketing/closing-cta";
 
@@ -14,6 +15,10 @@ export const metadata: Metadata = buildMarketingMetadata({
 });
 
 export default function DataMethodologyOverviewPage() {
+  const breadcrumb = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Data & Methodology", path: "/data-and-methodology" },
+  ]);
   const cards = [
     {
       title: "Data Sources Directory",
@@ -34,6 +39,10 @@ export default function DataMethodologyOverviewPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+      />
       <section className="border-b border-[#DFE7E0] bg-[#0B302A] py-16 text-white">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#BBD8C4]">

@@ -38,6 +38,8 @@ export const metadata: Metadata = {
   },
   description:
     "Changing the Future Is Our Mission. Kivora connects environmental observations, site vulnerabilities, and resilience actions in one auditable platform.",
+  applicationName: "Kivora",
+  authors: [{ name: "Md Shabbir Mia", url: "https://github.com/shabbirmai124/Kivora" }],
   creator: "Md Shabbir Mia",
   publisher: "Kivora",
   manifest: "/manifest.webmanifest",
@@ -51,14 +53,27 @@ export const metadata: Metadata = {
     title: "Kivora — Global Climate Intelligence & Resilience Platform",
     description:
       "Changing the Future Is Our Mission. Turn environmental intelligence into measurable action across properties and facilities.",
-    images: [{ url: "/brand/og-default.svg", width: 1200, height: 630, alt: "Kivora Climate Intelligence Platform" }],
+    images: [
+      {
+        url: "/brand/og-social.png",
+        width: 1440,
+        height: 900,
+        alt: "Kivora Climate Intelligence & Resilience Platform",
+      },
+      {
+        url: "/brand/og-default.svg",
+        width: 1200,
+        height: 630,
+        alt: "Kivora Climate Intelligence Platform",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Kivora — Global Climate Intelligence & Resilience Platform",
     description:
       "Changing the Future Is Our Mission. Turn environmental intelligence into measurable action across properties and facilities.",
-    images: ["/brand/og-default.svg"],
+    images: ["/brand/og-social.png"],
   },
 };
 
