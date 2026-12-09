@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-labelledby="title desc">
+<title id="title">Changing the Future Is Our Mission</title><desc id="desc">Turn environmental context into practical work.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0fdf4"/><stop offset="1" stop-color="#ecfeff"/></linearGradient><linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#052e2b"/><stop offset="1" stop-color="#064e3b"/></linearGradient></defs>
+<rect width="900" height="420" rx="28" fill="url(#bg)"/><circle cx="826" cy="57" r="110" fill="#d1fae5" opacity=".6"/><circle cx="69" cy="372" r="93" fill="#ccfbf1" opacity=".55"/>
+<rect x="34" y="34" width="832" height="352" rx="24" fill="#fff" stroke="#dbe7e3" stroke-width="2"/><rect x="34" y="34" width="13" height="352" rx="6" fill="url(#panel)"/>
+<text x="76" y="80" fill="#047857" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="3">KIVORA  /  01</text>
+<text x="76" y="133" fill="#0f172a" font-family="Arial,sans-serif" font-size="29" font-weight="700">Changing the Future Is Our Mission</text>
+<text x="76" y="167" fill="#475569" font-family="Arial,sans-serif" font-size="16">Turn environmental context into practical work.</text>
+<circle cx="610" cy="230" r="115" fill="#dcfce7"/><circle cx="610" cy="230" r="82" fill="#bbf7d0"/><path d="M567 260c8-65 45-99 95-108-4 55-37 96-95 108Z" fill="#047857"/><path d="M568 261c34-37 61-62 93-89" fill="none" stroke="#ecfdf5" stroke-width="7" stroke-linecap="round"/><path d="M531 284h159" stroke="#065f46" stroke-width="8" stroke-linecap="round"/>
+<text x="76" y="340" fill="#64748b" font-family="Arial,sans-serif" font-size="12" letter-spacing="1.4">CLIMATE INTELLIGENCE  ·  RESILIENCE WORKSPACE</text>
+</svg>

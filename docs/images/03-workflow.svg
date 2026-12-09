@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-labelledby="title desc">
+<title id="title">A clear path from evidence to action</title><desc id="desc">Understand · Assess · Prioritize · Coordinate · Review</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0fdf4"/><stop offset="1" stop-color="#ecfeff"/></linearGradient><linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#052e2b"/><stop offset="1" stop-color="#064e3b"/></linearGradient></defs>
+<rect width="900" height="420" rx="28" fill="url(#bg)"/><circle cx="826" cy="57" r="110" fill="#d1fae5" opacity=".6"/><circle cx="69" cy="372" r="93" fill="#ccfbf1" opacity=".55"/>
+<rect x="34" y="34" width="832" height="352" rx="24" fill="#fff" stroke="#dbe7e3" stroke-width="2"/><rect x="34" y="34" width="13" height="352" rx="6" fill="url(#panel)"/>
+<text x="76" y="80" fill="#047857" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="3">KIVORA  /  03</text>
+<text x="76" y="133" fill="#0f172a" font-family="Arial,sans-serif" font-size="29" font-weight="700">A clear path from evidence to action</text>
+<text x="76" y="167" fill="#475569" font-family="Arial,sans-serif" font-size="16">Understand · Assess · Prioritize · Coordinate · Review</text>
+<path d="M470 230h258" stroke="#a7f3d0" stroke-width="8" stroke-linecap="round"/><g fill="#047857"><circle cx="482" cy="230" r="24"/><circle cx="544" cy="230" r="24"/><circle cx="606" cy="230" r="24"/><circle cx="668" cy="230" r="24"/><circle cx="730" cy="230" r="24"/></g><g fill="#ecfdf5" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle"><text x="482" y="236">1</text><text x="544" y="236">2</text><text x="606" y="236">3</text><text x="668" y="236">4</text><text x="730" y="236">5</text></g><rect x="475" y="286" width="266" height="18" rx="9" fill="#d1fae5"/>
+<text x="76" y="340" fill="#64748b" font-family="Arial,sans-serif" font-size="12" letter-spacing="1.4">CLIMATE INTELLIGENCE  ·  RESILIENCE WORKSPACE</text>
+</svg>

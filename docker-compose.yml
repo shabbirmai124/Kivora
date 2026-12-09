@@ -1,0 +1,73 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: kivora-postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kivora
+      POSTGRES_PASSWORD: kivora_dev_password
+      POSTGRES_DB: kivora
+    ports:
+      - "5432:5432"
+    volumes:
+      - kivora_pgdata:/var/lib/postgresql/data
+      - ./infrastructure/database/init_postgis.sql:/docker-entrypoint-initdb.d/01_init_postgis.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kivora -d kivora"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: kivora-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: kivora-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://kivora:kivora_dev_password@db:5432/kivora
+      KIVORA_SECRET_KEY: ${KIVORA_SECRET_KEY:-kivora-local-docker-secret-change-in-production-32ch}
+      KIVORA_CORS_ORIGINS: ${KIVORA_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPEN_METEO_API_KEY: ${OPEN_METEO_API_KEY:-}
+      KIVORA_NOMINATIM_URL: ${KIVORA_NOMINATIM_URL:-https://nominatim.openstreetmap.org/search}
+    ports:
+      - "8000:8000"
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+        NEXT_PUBLIC_MAP_STYLE_URL: ${NEXT_PUBLIC_MAP_STYLE_URL:-}
+    container_name: kivora-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+      NEXT_PUBLIC_MAP_STYLE_URL: ${NEXT_PUBLIC_MAP_STYLE_URL:-}
+    ports:
+      - "3000:3000"
+
+volumes:
+  kivora_pgdata:

@@ -1,0 +1,10 @@
+{
+  "name": "Kivora — Climate Intelligence & Resilience",
+  "short_name": "Kivora",
+  "description": "Know the risk. Take action. Protect the future.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#022c22",
+  "theme_color": "#064e3b",
+  "icons": []
+}

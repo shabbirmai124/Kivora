@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-labelledby="title desc">
+<title id="title">A focused set of working screens</title><desc id="desc">Dashboard · RiskMap · Properties · Actions · Organization</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0fdf4"/><stop offset="1" stop-color="#ecfeff"/></linearGradient><linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#052e2b"/><stop offset="1" stop-color="#064e3b"/></linearGradient></defs>
+<rect width="900" height="420" rx="28" fill="url(#bg)"/><circle cx="826" cy="57" r="110" fill="#d1fae5" opacity=".6"/><circle cx="69" cy="372" r="93" fill="#ccfbf1" opacity=".55"/>
+<rect x="34" y="34" width="832" height="352" rx="24" fill="#fff" stroke="#dbe7e3" stroke-width="2"/><rect x="34" y="34" width="13" height="352" rx="6" fill="url(#panel)"/>
+<text x="76" y="80" fill="#047857" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="3">KIVORA  /  07</text>
+<text x="76" y="133" fill="#0f172a" font-family="Arial,sans-serif" font-size="29" font-weight="700">A focused set of working screens</text>
+<text x="76" y="167" fill="#475569" font-family="Arial,sans-serif" font-size="16">Dashboard · RiskMap · Properties · Actions · Organization</text>
+<rect x="458" y="126" width="296" height="204" rx="18" fill="#fff" stroke="#d1d5db" stroke-width="2"/><rect x="458" y="126" width="76" height="204" rx="18" fill="#052e2b"/><path d="M475 162h42M475 190h42M475 218h42M475 246h42M475 274h42" stroke="#6ee7b7" stroke-width="8" stroke-linecap="round"/><rect x="551" y="145" width="181" height="70" rx="12" fill="#ecfdf5"/><path d="M568 194l38-27 29 15 35-24 42 26" fill="none" stroke="#059669" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="551" y="229" width="82" height="80" rx="12" fill="#f0fdfa"/><rect x="647" y="229" width="85" height="80" rx="12" fill="#fffbeb"/>
+<text x="76" y="340" fill="#64748b" font-family="Arial,sans-serif" font-size="12" letter-spacing="1.4">CLIMATE INTELLIGENCE  ·  RESILIENCE WORKSPACE</text>
+</svg>
