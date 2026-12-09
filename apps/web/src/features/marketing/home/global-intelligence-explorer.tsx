@@ -1,11 +1,24 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Compass, Database, Filter, Info, Layers, MapPin, Search, X } from "lucide-react";
+import { Compass, Database, ExternalLink, Info, Layers, MapPin, RefreshCw, Search, X } from "lucide-react";
 import type { GeoJsonFeature } from "@/lib/types";
 import { DATA_PROVIDERS } from "@/content/methodology";
+
+interface LiveExplorerTelemetry {
+  fetched_at: string;
+  weather_status: "available" | "unavailable";
+  flood_status: "available" | "unavailable";
+  metrics: {
+    precip_7d_mm: number | null;
+    peak_temp_c: number | null;
+    peak_wind_gust_kmh: number | null;
+    dry_days_7d: number | null;
+    river_discharge_m3s: number | null;
+  };
+}
 
 const LazyRiskMapCanvas = dynamic(
   () => import("@/components/RiskMapCanvas").then((mod) => mod.RiskMapCanvas),
@@ -108,6 +121,29 @@ export function GlobalIntelligenceExplorer() {
   const [selectedStation, setSelectedStation] = useState<ReferenceStation>(REFERENCE_STATIONS[0]);
   const [showInteractiveMap, setShowInteractiveMap] = useState(false);
   const [providerDrawerOpen, setProviderDrawerOpen] = useState(false);
+  const [liveTelemetry, setLiveTelemetry] = useState<LiveExplorerTelemetry | null>(null);
+  const [loadingTelemetry, setLoadingTelemetry] = useState(false);
+
+  async function syncStationTelemetry(station: ReferenceStation) {
+    setLoadingTelemetry(true);
+    try {
+      const res = await fetch(
+        `/api/v1/telemetry/live?lat=${station.lat}&lon=${station.lon}&label=${encodeURIComponent(station.name)}`
+      );
+      if (res.ok) {
+        const data = (await res.json()) as LiveExplorerTelemetry;
+        setLiveTelemetry(data);
+      }
+    } catch {
+      // Keep graceful state when offline
+    } finally {
+      setLoadingTelemetry(false);
+    }
+  }
+
+  useEffect(() => {
+    void syncStationTelemetry(selectedStation);
+  }, [selectedStation]);
 
   const filteredStations = useMemo(() => {
     return REFERENCE_STATIONS.filter((st) => {
@@ -311,13 +347,18 @@ export function GlobalIntelligenceExplorer() {
           {/* Location Detail Drawer Panel */}
           <aside className="rounded-xl border border-[#DFE7E0] bg-[#F2F6F1] p-5 flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#245D4D]">
                   <MapPin className="h-3.5 w-3.5" /> Selected Reference Station
                 </span>
-                <span className="rounded border border-[#DFE7E0] bg-white px-2 py-0.5 text-[10px] font-medium text-[#64736B]">
-                  {selectedStation.dataType}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => void syncStationTelemetry(selectedStation)}
+                  className="inline-flex items-center gap-1 rounded border border-[#DFE7E0] bg-white px-2 py-0.5 text-[10px] font-medium text-[#0B302A] hover:border-[#245D4D]"
+                >
+                  <RefreshCw className={`h-2.5 w-2.5 ${loadingTelemetry ? "animate-spin" : ""}`} />
+                  <span>{liveTelemetry?.weather_status === "available" ? "Live Sync" : "Refresh"}</span>
+                </button>
               </div>
 
               <h3 className="mt-3 font-display text-lg font-bold text-[#0B302A]">
@@ -326,6 +367,50 @@ export function GlobalIntelligenceExplorer() {
               <p className="mt-1 font-mono text-xs text-[#64736B] tabular-nums">
                 {selectedStation.country} ({selectedStation.region}) · {selectedStation.lat.toFixed(4)}, {selectedStation.lon.toFixed(4)}
               </p>
+
+              {/* Live Telemetry Snapshot */}
+              <div className="mt-4 grid grid-cols-2 gap-2 rounded-lg border border-[#DFE7E0] bg-white p-3 text-xs">
+                <div>
+                  <span className="block text-[10px] uppercase tracking-wider text-[#64736B]">7d Rain Total</span>
+                  <span className="mt-0.5 block font-mono font-bold text-[#0B302A] tabular-nums">
+                    {loadingTelemetry
+                      ? "Loading..."
+                      : liveTelemetry?.metrics.precip_7d_mm !== null && liveTelemetry?.metrics.precip_7d_mm !== undefined
+                        ? `${liveTelemetry.metrics.precip_7d_mm} mm`
+                        : "Unavailable"}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[10px] uppercase tracking-wider text-[#64736B]">River Discharge</span>
+                  <span className="mt-0.5 block font-mono font-bold text-[#0B302A] tabular-nums">
+                    {loadingTelemetry
+                      ? "Loading..."
+                      : liveTelemetry?.metrics.river_discharge_m3s !== null && liveTelemetry?.metrics.river_discharge_m3s !== undefined
+                        ? `${liveTelemetry.metrics.river_discharge_m3s} m³/s`
+                        : "Unavailable"}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[10px] uppercase tracking-wider text-[#64736B]">Peak Temp</span>
+                  <span className="mt-0.5 block font-mono font-bold text-[#0B302A] tabular-nums">
+                    {loadingTelemetry
+                      ? "Loading..."
+                      : liveTelemetry?.metrics.peak_temp_c !== null && liveTelemetry?.metrics.peak_temp_c !== undefined
+                        ? `${liveTelemetry.metrics.peak_temp_c} °C`
+                        : "Unavailable"}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[10px] uppercase tracking-wider text-[#64736B]">Peak Wind Gust</span>
+                  <span className="mt-0.5 block font-mono font-bold text-[#0B302A] tabular-nums">
+                    {loadingTelemetry
+                      ? "Loading..."
+                      : liveTelemetry?.metrics.peak_wind_gust_kmh !== null && liveTelemetry?.metrics.peak_wind_gust_kmh !== undefined
+                        ? `${liveTelemetry.metrics.peak_wind_gust_kmh} km/h`
+                        : "Unavailable"}
+                  </span>
+                </div>
+              </div>
 
               <dl className="mt-4 space-y-3 border-t border-[#DFE7E0] pt-4 text-xs">
                 <div>
@@ -347,16 +432,23 @@ export function GlobalIntelligenceExplorer() {
                   <Info className="h-3.5 w-3.5" /> Methodology Note
                 </span>
                 <p className="mt-1 text-[#64736B]">{selectedStation.sampleContext}</p>
+                {liveTelemetry?.fetched_at ? (
+                  <p className="mt-2 font-mono text-[10px] text-[#64736B] tabular-nums">
+                    Synced: {new Date(liveTelemetry.fetched_at).toLocaleString()}
+                  </p>
+                ) : null}
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-2 border-t border-[#DFE7E0] pt-4">
-              <Link
-                href="/data-and-methodology/geographic-coverage"
-                className="text-xs font-semibold text-[#0B302A] hover:underline"
+            <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#DFE7E0] pt-4">
+              <a
+                href="https://open-meteo.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B302A] hover:underline"
               >
-                Full coverage guide &rarr;
-              </Link>
+                Open-Meteo <ExternalLink className="h-3 w-3" />
+              </a>
               <Link
                 href="/register"
                 className="ml-auto text-xs font-semibold text-[#245D4D] hover:underline"

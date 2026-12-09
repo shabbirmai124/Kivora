@@ -59,7 +59,7 @@ export function MarketingFooter() {
               Privacy Policy
             </Link>
             <Link href="/terms" className="hover:text-white">
-              Terms of Use
+              Terms &amp; Conditions
             </Link>
             <Link href="/cookies" className="hover:text-white">
               Cookie Notice

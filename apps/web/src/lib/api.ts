@@ -1,6 +1,14 @@
 import type { AuthResponse } from "./types";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api/v1";
+function resolveApiBase(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (!configured || configured.includes("localhost:8000") || configured.includes("127.0.0.1:8000")) {
+    return "/api/v1";
+  }
+  return configured;
+}
+
+const API_BASE = resolveApiBase();
 const TOKEN_KEY = "kivora_access_token";
 const SESSION_KEY = "kivora_session_meta";
 

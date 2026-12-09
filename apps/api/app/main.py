@@ -14,6 +14,7 @@ from app.api.routes import (
     organizations,
     properties,
     reports,
+    telemetry,
 )
 from app.core.config import get_settings
 from app.core.database import init_db
@@ -59,6 +60,7 @@ def create_app() -> FastAPI:
 
     prefix = settings.API_V1_PREFIX
     app.include_router(health.router, prefix=prefix)
+    app.include_router(telemetry.router, prefix=prefix)
     app.include_router(inspections.router, prefix=prefix)
     app.include_router(auth.router, prefix=prefix)
     app.include_router(organizations.router, prefix=prefix)

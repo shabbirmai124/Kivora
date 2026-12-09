@@ -1,354 +1,216 @@
-# Kivora
+# KIVORA — Global Climate Intelligence & Resilience Platform
 
-> **Changing the Future Is Our Mission.**  
-> *Know the risk. Take action. Protect the future.*
+> **Changing the Future Is Our Mission.**
 
-Kivora is a climate intelligence and resilience workspace for organizations that manage buildings and facilities. It connects property context and environmental indicators with assessment findings, assigned actions, and reporting—so teams can move from understanding exposure to documenting practical work.
-
-![Kivora mission: turn environmental context into practical resilience work](docs/images/01-mission.svg)
-
-## Mission
-
-Make environmental intelligence, preparedness, and resilience tools more accessible to people and organizations worldwide. Help teams understand possible risks, make better-informed decisions, and protect the people, places, and operations they depend on.
-
-### Vision
-
-A world where every community and organization has the knowledge, tools, and ability to prepare for environmental challenges and build a more resilient future.
-
-### Values
-
-- **Human impact:** technology should help people and the places they depend on.
-- **Scientific integrity:** distinguish measured information, modeled indicators, user reports, and guidance; never invent facts.
-- **Accessibility:** explain complex information in a useful, understandable way.
-- **Transparency:** show sources, methods, assumptions, and uncertainty.
-- **Responsibility:** protect organizational information and communicate limits clearly.
-- **Continuous progress:** track completed work and evidence instead of making unsupported impact claims.
-
-![Kivora values: people, evidence, access, and responsibility](docs/images/02-values.svg)
-
-## Product direction
-
-The initial product is the **Kivora Resilience Workspace**, designed around small and medium businesses and property managers responsible for several sites. Its central workflow is:
-
-![The five-stage Kivora resilience workflow](docs/images/03-workflow.svg)
-
-1. **Understand context:** register a property, location, building traits, and critical assets.
-2. **Review indicators:** run an assessment using available environmental data and the property profile.
-3. **Choose next steps:** review prioritized resilience actions and their rationale.
-4. **Coordinate work:** assign owners, deadlines, status, and completion notes.
-5. **Document progress:** review history and export reports for internal planning.
-
-The first customer focus is multi-property organizations. Families, farms, schools, NGOs, and municipalities are longer-term audiences; the current app should not be presented as a validated solution for every segment.
-
-## Features in this repository
-
-![Kivora workspace capabilities](docs/images/04-capabilities.svg)
-
-### Public site and onboarding
-
-- Product landing page with mission, operating principles, workflow, data context, and proposed plan examples.
-- Organization registration and login.
-- Pricing shown as a **commercial hypothesis**, not active billing or a live subscription checkout.
-
-### Organization workspace
-
-- Multi-tenant organization and membership model with `owner`, `admin`, `manager`, and `viewer` roles.
-- Organization overview with property and action summaries.
-- Organization member and security audit views.
-
-### Property portfolio and RiskMap
-
-- Register properties and building characteristics, including elevation, basement, roof, drainage, backup power, occupants, and critical assets.
-- Search locations using OpenStreetMap Nominatim or select coordinates on the map.
-- Search the portfolio by property name, city, country, address, and building type.
-- View organization properties on an interactive MapLibre map and filter by overall risk tier.
-
-### Environmental assessments
-
-- Deterministic, versioned indicators for flood, extreme heat, storm/wind, and drought/water stress.
-- Property vulnerability factors and available location context inform the assessment.
-- Forecast series, source records, units, timestamps, data quality, confidence, and uncertainty notes are stored with assessment results.
-- Upstream data failures are represented as unavailable information rather than fabricated measurements.
-
-### Action Planner
-
-- Assessment-linked recommendations with priority, hazard category, estimated cost range, and source reference.
-- Organization-wide filters for status and priority.
-- Update status and retain completion notes through the API and property workflow.
-
-### Inspections
-
-- Schedule inspections against properties with a planned due date and check description.
-- Track scheduled, in-progress, completed, and cancelled records.
-- Record findings, completion time, and the next due date; inspection changes create audit entries.
-- Organization-scoped API access with role checks for creating and updating inspections.
-
-### Advisor and reports
-
-- Property-scoped advisor uses the latest assessment context and a curated guidance library; optional model providers can be configured.
-- PDF and CSV resilience report endpoints are available from the API.
-- A workspace Reports screen provides a per-property export center for PDF and CSV files.
-- Reports are planning aids and do not certify that a property is safe or that a hazard has been prevented.
-
-![Example portfolio and assessment overview](docs/images/05-portfolio.svg)
-
-## Evidence and assessment principles
-
-Kivora separates four questions that are often confused:
-
-| Concept | Meaning |
-| --- | --- |
-| Hazard | What environmental condition or event may occur? |
-| Exposure | Which property, people, assets, or operations could be affected? |
-| Vulnerability | What site characteristics may increase susceptibility? |
-| Consequence | What could happen if the exposed and vulnerable assets are affected? |
-
-The API currently combines provider observations and property factors into deterministic, versioned indicators. Tiers are `low`, `moderate`, `elevated`, and `high`; confidence and missing-data notes provide context. This is a decision-support model, not a scientifically validated property-level prediction or a substitute for an engineering survey. Data coverage and model assumptions vary by location.
-
-![Evidence sources and confidence flow](docs/images/06-evidence.svg)
-
-### Current data integrations
-
-- **Open-Meteo forecast API:** daily temperature, precipitation, wind gust, and evapotranspiration indicators. Its free endpoint is non-commercial; a commercial plan and customer API key are required for a commercial service. Data attribution is required under CC BY 4.0.
-- **Open-Meteo Flood API / GloFAS:** modeled river discharge indicators where the grid has coverage.
-- **Open-Meteo historical archive:** trailing historical rainfall and evapotranspiration context.
-- **OpenStreetMap Nominatim:** address and place lookup (ODbL attribution applies). The public geocoder is limited to one request per second and is not a bulk geocoding service.
-- **OpenStreetMap Overpass:** optional nearby infrastructure and waterway context (ODbL attribution applies).
-- **MapLibre-compatible OpenStreetMap tiles:** map display in the web client; tile availability and attribution depend on the configured style/provider.
-
-Provider availability, licensing terms, rate limits, coverage, and appropriate attribution should be reviewed before production use. Kivora shows provider links and map attribution in the interface. The public OpenStreetMap raster tile service has no service-level guarantee; configure an appropriate map style/provider with `NEXT_PUBLIC_MAP_STYLE_URL` for a commercial deployment. A source returning no data is not evidence that no hazard exists.
-
-## Application screens
-
-![Kivora screen map](docs/images/07-screens.svg)
-
-| Route | Purpose |
-| --- | --- |
-| `/` | Public product, mission, workflow, and product overview |
-| `/register` | Create an account and organization workspace |
-| `/login` | Sign in to a workspace |
-| `/dashboard` | Organization overview and property/action summary |
-| `/dashboard/map` | Map registered properties and filter by risk tier |
-| `/dashboard/properties` | Search, register, and browse the portfolio |
-| `/dashboard/properties/[id]` | Property assessment, evidence, forecast, advisor, and actions |
-| `/dashboard/actions` | Filter and update organization actions |
-| `/dashboard/inspections` | Schedule and update site inspections |
-| `/dashboard/reports` | Download PDF and CSV exports by property |
-| `/dashboard/organization` | Organization members and audit information |
-| `/docs` on API | Interactive FastAPI OpenAPI documentation |
-
-## Technical architecture
-
-![Kivora technical architecture](docs/images/08-architecture.svg)
-
-| Area | Technology |
-| --- | --- |
-| Web | Next.js 16 App Router, React 19, TypeScript, Tailwind CSS |
-| Maps and charts | MapLibre GL JS, client-side forecast visualization |
-| API | Python 3.11+, FastAPI, Pydantic, SQLAlchemy |
-| Data storage | PostgreSQL 16 + PostGIS in Docker; SQLite for local development |
-| Reports | ReportLab PDF generation and CSV export |
-| Optional AI | OpenAI or Gemini API; deterministic local source-grounded synthesis when no provider key is set |
-| Local services | Docker Compose, PostgreSQL/PostGIS; Redis is included as an optional service but is not currently connected to application features |
-
-The web project requires Node.js 20.9 or newer. The Docker image uses Node.js 24 LTS. For reproducible container builds, the image installs the exact versions in `package-lock.json` with `npm ci`.
-
-```text
-Browser (Next.js)
-       │ HTTPS / REST + JWT
-       ▼
-FastAPI ── data adapters ── Open-Meteo / GloFAS / OpenStreetMap
-   ├── risk and recommendation services
-   ├── grounded advisor and report generation
-   └── SQLAlchemy ── PostgreSQL + PostGIS (or local SQLite)
-```
-
-## Run locally
-
-### Full stack with Docker
-
-1. Install Docker Desktop (or Docker Engine with Compose).
-2. Copy `.env.example` to `.env` and replace the example signing secret with a long random value.
-3. From the repository root, start the services:
-
-```powershell
-Copy-Item .env.example .env
-docker compose up --build
-```
-
-Open the web app at [http://localhost:3000](http://localhost:3000) and API docs at [http://localhost:8000/docs](http://localhost:8000/docs).
-
-### Local services without Docker
-
-Start the API in one terminal:
-
-```powershell
-cd apps/api
-uv venv
-.venv\Scripts\Activate.ps1
-uv pip install -e ".[dev]"
-uvicorn app.main:app --reload --port 8000
-```
-
-Start the web app in a second terminal:
-
-```powershell
-cd apps/web
-npm ci
-npm run dev
-```
-
-The API defaults to a local SQLite database at `apps/api/kivora_dev.db`. Set `NEXT_PUBLIC_API_URL` if the API is running at a different address. The web app expects the API at `http://localhost:8000/api/v1` by default.
-
-![Local development setup](docs/images/09-local-setup.svg)
-
-### Environment settings
-
-| Setting | Purpose |
-| --- | --- |
-| `KIVORA_SECRET_KEY` | JWT signing secret; set a unique secret of at least 32 characters for production. |
-| `KIVORA_ENVIRONMENT` | Runtime mode; production mode rejects a default/short secret. |
-| `KIVORA_ACCESS_TOKEN_EXPIRE_MINUTES` | Access token lifetime. |
-| `DATABASE_URL` | SQLAlchemy URL; SQLite locally or PostgreSQL in Docker/deployment. |
-| `KIVORA_CORS_ORIGINS` | Comma-separated allowed web origins. |
-| `NEXT_PUBLIC_API_URL` | API base URL exposed to the browser. |
-| `OPENAI_API_KEY`, `OPENAI_MODEL` | Optional Advisor model provider configuration. |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | Optional alternative Advisor model provider configuration. |
-| `OPEN_METEO_API_KEY` | Required in production mode; switches ingestion requests to Open-Meteo customer endpoints. Use a commercial plan for a commercial service. |
-| `KIVORA_NOMINATIM_URL` | Optional Nominatim-compatible geocoding endpoint; the public endpoint is suitable only within its usage policy. |
-| `NEXT_PUBLIC_MAP_STYLE_URL` | Optional map style URL from a provider whose service and data licenses you reviewed. |
-
-Never commit real secrets. Do not put confidential or personal information into public provider/model services. Property coordinates are sent to environmental data providers for assessment and to OpenStreetMap Overpass for nearby context. Make this clear to users and review the privacy terms before using real customer data.
-
-## API overview
-
-API routes use the `/api/v1` prefix. Protected routes expect a bearer token from login or registration.
-
-| Method | Route | Purpose |
-| --- | --- | --- |
-| `GET` | `/health` | Health status |
-| `POST` | `/auth/register` | Create a user, organization, and owner membership |
-| `POST` | `/auth/login` | Authenticate and issue access token |
-| `GET` | `/auth/me` | Current user/workspace context |
-| `GET`, `POST` | `/properties` | List and create properties |
-| `GET`, `PATCH`, `DELETE` | `/properties/{property_id}` | Read, update, or remove a property, subject to role rules |
-| `POST` | `/properties/{property_id}/assessments` | Fetch available context and create an assessment |
-| `GET` | `/assessments/map-geojson` | Organization-scoped RiskMap data |
-| `GET`, `POST` | `/actions` | List and create action items |
-| `PATCH` | `/actions/{action_id}` | Update an action |
-| `GET`, `POST` | `/inspections` | List and schedule organization inspections |
-| `PATCH` | `/inspections/{inspection_id}` | Update inspection status, findings, and dates |
-| `POST` | `/properties/{property_id}/advisor/ask` | Ask the property-scoped Advisor |
-| `GET` | `/properties/{property_id}/reports/pdf` | Download a PDF report |
-| `GET` | `/properties/{property_id}/reports/csv` | Download a CSV report |
-| `GET` | `/organizations/current`, `/audit-logs` | Organization and permitted audit records |
-
-Consult `/docs` for the running API schema and request models.
-
-## Workspace roles
-
-The API checks the active organization membership on protected requests. A user can belong to more than one organization, but the current login token selects one organization context at a time.
-
-| Role | Read workspace | Manage properties, assessments, actions, and inspections | Manage members | Read audit log |
-| --- | --- | --- | --- | --- |
-| `owner` | Yes | Yes | Yes | Yes |
-| `admin` | Yes | Yes | Yes | Yes |
-| `manager` | Yes | Yes | No | No |
-| `viewer` | Yes | No | No | No |
-
-Member creation is an administrator action: it creates or adds an account with a temporary password provided by the administrator. This is not an email invitation service. Share temporary credentials through an appropriate private channel and review account recovery and onboarding needs before a real organization rollout.
-
-## Run checks
-
-Run the API suite from `apps/api`:
-
-```powershell
-cd apps/api
-.\.venv\Scripts\python.exe -m pytest
-```
-
-For a new API environment, use the setup commands above to create `apps/api/.venv`. For the web project:
-
-```powershell
-cd apps/web
-npm run typecheck
-npm run build
-```
-
-`npm run build` also performs the framework's TypeScript validity check. A separate ESLint configuration is not currently included. Docker Compose can be checked before starting services with `docker compose config -q`.
-
-## Security, privacy, and emergency limits
-
-- The API uses scrypt password hashing, signed bearer tokens (60-minute default), database-backed role checks, organization-scoped records, rate limits, and security response headers. Production configuration requires PostgreSQL, a strong secret, HTTPS origins, and an Open-Meteo commercial key.
-- Use HTTPS at the deployment edge, keep secrets in a secret manager, restrict database/network access, rotate credentials, and test database restore procedures. Configure trusted proxy handling and request logging carefully so client IPs and property details are not exposed accidentally.
-- Property coordinates and organization records are intended to remain private to their workspace. Review deployment settings, backups, logs, access controls, and retention before using real customer data.
-- Current rate limits are in-memory and apply per API process; a multi-instance deployment needs a shared limiter and shared OSM geocoder throttling before launch.
-- The current MVP does not provide MFA, email verification, self-service password reset, a production migration framework, centralized monitoring, or a tested backup/restore workflow. Plan and validate these before onboarding real customers.
-- Kivora provides analytical exposure indicators and resilience planning support. **It is not an emergency warning service, evacuation tool, insurance determination, engineering survey, or guarantee against loss.** During severe weather, follow official local alerts and emergency services.
-- Environmental estimates can be incomplete or unavailable. Assessments should be reviewed by people with relevant local knowledge.
-
-## What is implemented and what is planned
-
-![Implementation status and product roadmap](docs/images/10-roadmap.svg)
-
-The working repository includes the web/API foundation and core workflow described above. The full company blueprint is an ambitious direction, not a claim that every future capability is already delivered.
-
-| Status | Scope |
-| --- | --- |
-| **Implemented MVP workflows** | Registration/login, organization workspace and role checks, property registry and search, RiskMap, deterministic multi-hazard assessments, data provenance, action planning/status, inspection scheduling and records, Advisor, PDF/CSV reports with a workspace export center, and audit views. |
-| **Present but limited** | Member accounts are created by admins with temporary passwords; the Advisor falls back to deterministic synthesis unless an optional model key is configured; public data sources may be unavailable or incomplete; development maps use public OSM tiles; request throttles are per process. |
-| **Production readiness work** | MFA and account recovery, verified email/onboarding, shared rate limiting and geocoder throttling, database migrations, monitoring/alerting, backup and restore drills, provider plan selection, privacy and security review, accessibility review, support operations, and load testing. |
-| **Planned product work** | Inspection photo evidence, hazard alerts, billing and subscription checkout, richer portfolio analytics, and dedicated mobile apps. |
-| **Long-term research direction** | Document intelligence, natural-language portfolio search, validated machine-learning models, community coordination, resource intelligence, and a developer integration platform. |
-
-Do not treat the roadmap as a promise or the proposed subscription tiers as active billing. Validate product decisions with customers and domain experts before relying on assessments for important decisions.
-
-### Before a production pilot
-
-1. Set production secrets and HTTPS origins; connect a managed PostgreSQL/PostGIS database and confirm recovery from a backup.
-2. Select paid/commercial data and map providers whose terms allow the intended usage; configure attribution and alerting for provider failures.
-3. Add shared API and geocoder rate limits before running multiple API replicas.
-4. Complete security, privacy, accessibility, and domain-expert reviews; document what site data is collected and where it is sent.
-5. Test tenant isolation, role permissions, account recovery, report exports, and failure/empty-data behavior with representative users.
-6. Define support ownership, incident response, data retention/deletion, and a way for users to report incorrect or incomplete data.
-
-This list is a product readiness guide, not a security certification or a guarantee of compliance.
-
-## Product success measures
-
-Kivora should measure whether teams can move from insight to completed work: time to first property assessment, action assignment and completion, inspection coverage when available, repeat use by organizations, report usefulness, retention, and evidence quality. Impact claims should be tied to documented outcomes and should not claim that an action prevented a disaster without evidence.
-
-## Repository layout
-
-```text
-.
-├── apps/
-│   ├── api/                 # FastAPI, data adapters, risk engine, reports
-│   └── web/                 # Next.js product and workspace UI
-├── docs/
-│   ├── images/              # README illustrations (10 local SVGs)
-│   ├── ARCHITECTURE.md      # System diagrams
-│   ├── MASTER_SPECIFICATION.md
-│   └── THIRD_PARTY_NOTICES.md # Direct dependency and data-provider notices
-├── infrastructure/database/ # PostGIS initialization
-├── docker-compose.yml
-├── LICENSE
-└── README.md
-```
-
-## Contributing and product decisions
-
-Keep changes small and reviewable. Preserve source attribution and explicit missing-data behavior. Add clear error and empty states. Do not describe proposed, experimental, or unvalidated functionality as a live product capability. For changes affecting risk interpretation, record assumptions and obtain suitable scientific or domain review.
+**Kivora** is an enterprise-grade, multi-tenant Climate Intelligence and Physical Asset Resilience platform connecting real-time environmental telemetry, facility vulnerability analysis, preventative maintenance schedules, corrective mitigation workflows, and audit-ready PDF/CSV reporting into one cohesive operational system.
 
 ---
 
-**Kivora — Changing the Future Is Our Mission.**
+## Live Links & Source Repository
 
-See [Third-Party Notices](docs/THIRD_PARTY_NOTICES.md) for software licenses, map and data attribution, and provider restrictions relevant to redistribution and deployment.
+| Resource | Link | Description |
+| :--- | :--- | :--- |
+| **GitHub Repository** | [https://github.com/shabbirmai124/Kivora](https://github.com/shabbirmai124/Kivora) | Full monorepo source code (`apps/web` Next.js + `apps/api` Python FastAPI) |
+| **Live Preview Platform** | [https://ais-dev-apdz3sflje6m6sr46celxt-941080993965.asia-southeast1.run.app](https://ais-dev-apdz3sflje6m6sr46celxt-941080993965.asia-southeast1.run.app) | Interactive web platform with live Open-Meteo & GloFAS telemetry |
+| **Live Shared Deployment** | [https://ais-pre-apdz3sflje6m6sr46celxt-941080993965.asia-southeast1.run.app](https://ais-pre-apdz3sflje6m6sr46celxt-941080993965.asia-southeast1.run.app) | Shared hosted staging preview |
+| **Open-Meteo Forecast API** | [https://open-meteo.com/](https://open-meteo.com/) | Live 7-day temperature, precipitation, and 10m wind-gust telemetry (CC BY 4.0) |
+| **GloFAS Flood API** | [https://www.globalfloods.eu/](https://www.globalfloods.eu/) | Copernicus Emergency Management hydrological discharge monitoring (`m³/s`) |
+| **Copernicus ERA5 Archive** | [https://cds.climate.copernicus.eu/](https://cds.climate.copernicus.eu/) | Multi-year historical baseline reanalysis datasets |
+| **OpenStreetMap & OpenFreeMap** | [https://www.openstreetmap.org/](https://www.openstreetmap.org/) | Interactive vector tile basemaps rendered via MapLibre GL JS (ODbL) |
 
-## Project credit
+> **Planning Support & Safety Notice:** Kivora provides structured environmental screening, organizational workflows, and operational preparedness records grounded in open third-party datasets and user-supplied facility details. Kivora is **not** an official life-safety emergency warning system or licensed civil/structural engineering certification authority.
 
-Designed and built by **Md Shabbir Mia**.  
-Contact: [shabbirmia520@gmail.com](mailto:shabbirmia520@gmail.com).
+---
 
-The project-specific source and original Kivora assets are covered by the repository [LICENSE](LICENSE). Third-party software, maps, and data retain their own licenses and provider terms; see [Third-Party Notices](docs/THIRD_PARTY_NOTICES.md). A copyright notice does not replace permission checks for material owned by others.
+## Platform Showcase — 10 Real High-Resolution Application Screenshots
+
+All 10 Retina (`2880 × 1800`) screenshots below were captured directly from the live running Kivora platform using Chromium against real-time API responses and active chart instances.
+
+### 1. Flagship Hero & Animated Orbital Telemetry Engine (`/`)
+![Kivora Hero and Animated Orbital Telemetry Engine](docs/images/screens/01-hero-orbital-telemetry.png)
+- Features multi-ring rotating azimuth orbital tracks, counter-rotating gimbal markers, an active radar scan sweep, and a rotating longitudinal meridian globe housing the dynamic hazard tier readout.
+- Switching between `Dhaka Basin`, `Rotterdam Port`, `Houston Belt`, and `Nairobi Corridor` (or clicking **Live Feed · Sync**) queries `/api/v1/telemetry/live` in real time, displaying exact river discharge (`m³/s`), 7-day rain (`mm`), peak temperature (`°C`), wind gusts (`km/h`), dry days, and UTC fetch timestamp.
+
+### 2. Dual-Panel Enterprise Mega-Menus (`Navigation Header`)
+![Kivora Dual-Panel Enterprise Mega-Menu Navigation](docs/images/screens/02-enterprise-mega-menu.png)
+- Five organized desktop mega-menus (`Platform`, `Solutions`, `Data & Trust`, `Resources`, `Company`) engineered with seamless hover-and-pin click interaction (`Escape`, outside-click, and keyboard focus support).
+- Pairs icon-indexed route grids on the left with a contextual **Pine Spotlight Panel** on the right, supplemented by a persistent one-click top **Route Tab Bar** and responsive mobile drawer.
+
+### 3. Interactive 8-Module Capability Explorer (`/#preview`)
+![Kivora Interactive Capability Explorer](docs/images/screens/03-capability-explorer-charts.png)
+- Allows visitors to step across all 8 platform subsystems (`Intelligence`, `RiskMap`, `Properties`, `Assessments`, `Action Planner`, `Inspections`, `AI Advisor`, `Reporting`) with dedicated provider attribution, failure-mode explanations, and illustrative ECharts 7-day precipitation & temperature trajectory previews.
+
+### 4. Global Intelligence Explorer & Live Station Telemetry (`/platform/risk-map`)
+![Kivora Global Intelligence Explorer](docs/images/screens/04-global-intelligence-explorer.png)
+- Interactive spatial explorer supporting keyword filtering, hazard layer filtering (`Flood`, `Extreme Heat`, `Storm & Wind`, `Drought`), data-type distinction (`Forecast`, `Current observations`, `Historical`, `Modelled estimates`), live station Open-Meteo/GloFAS synchronization, **MapLibre GL JS** canvas switching, and a slide-over Data Source Directory drawer.
+
+### 5. Transparent Data Sources & Scientific Boundaries (`/data-and-methodology/data-sources`)
+![Kivora Data Sources Registry](docs/images/screens/05-data-sources-methodology.png)
+- Dedicated governance registry documenting spatial grid resolution (`~1–11 km` Forecast, `~5 km` GloFAS Flood, `~25 km` ERA5 Archive), update cycles, attribution licenses (`CC BY 4.0`, `ODbL`), and known physical limitations.
+
+### 6. Multi-Tenant Portfolio Command Center (`/dashboard`)
+![Kivora Workspace Overview Dashboard](docs/images/screens/06-dashboard-overview.png)
+- Authenticated tenant-isolated workspace header with cross-entity live search, real-time notification unread badge, KPI metrics, an interactive **Apache ECharts** multi-property exposure vs. open-actions bar/line visualization, and a filterable Property Exposure Matrix.
+
+### 7. Site Risk Dossier, 7-Day Live Forecast & Grounded AI Advisor (`/dashboard/properties/[id]`)
+![Kivora Property Intelligence Dossier](docs/images/screens/07-property-dossier-ai.png)
+- Facility-level operational dossier presenting composite flood, heat, storm, and drought exposure indices (`0–100`), linked physical equipment (`Assets`), site `Findings`, prioritized `Action Plan`, recurring `Inspections & Maintenance`, live 7-day **Open-Meteo** ECharts precipitation & temperature charts, and the grounded **AI Resilience Advisor**.
+
+### 8. Action Planner — Switchable Kanban Board & Table (`/dashboard/actions`)
+![Kivora Kanban Action Planner](docs/images/screens/08-actions-kanban-board.png)
+- Interactive corrective-action management featuring **Table / Kanban Board** toggle views, priority badges (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`), USD capital cost ranges, target completion dates, overdue visual highlighting, and inline status progression (`Open` → `In Progress` → `Completed` / `Deferred`).
+
+### 9. Preventative Maintenance & Scheduled Inspections (`/dashboard/maintenance`)
+![Kivora Preventative Maintenance Schedule](docs/images/screens/09-inspections-maintenance.png)
+- Recurring preventative maintenance schedule (`7–730 day` intervals) tied directly to facility assets such as ammonia chiller plants, backup generators, and perimeter retention basins, tracking scheduled vs. overdue tasks and instant completion logging.
+
+### 10. Portfolio Resilience Analytics & PDF/CSV Export Center (`/dashboard/reports`)
+![Kivora Reports and Export Analytics](docs/images/screens/10-reports-analytics-export.png)
+- Portfolio execution dashboard graphing open vs. completed mitigation tasks alongside instant tenant-authorized **Export PDF** dossiers and **Export CSV** site action ledgers.
+
+---
+
+## Core Mission, Legal Trust Center & Transparency
+
+- **Mission (*Changing the Future Is Our Mission.*):** Translate open environmental climate data and physical building parameters into structured, auditable mitigation plans.
+- **Enterprise Legal & Trust Center (`/privacy`, `/terms`, `/cookies`, `/security`):**
+  - **Terms & Conditions (`/terms`):** Comprehensive 10-section enterprise service agreement covering analytical planning scope vs. emergency services, RBAC governance, third-party CC BY 4.0 / ODbL licenses, full customer data ownership, and liability boundaries.
+  - **Privacy Policy (`/privacy`):** 9-section global privacy notice with a transparent data-collection matrix, strict coordinate-only outbound lookup guarantees (customer names/emails are never sent to Open-Meteo or OSM), multi-tenant isolation documentation, cascading deletion policy, and GDPR data rights.
+  - **Cookie & Storage Policy (`/cookies`):** Complete key-by-key inventory of essential local session storage (`kivora_access_token`, `kivora_session_meta`, `kivora_cookie_notice_v1`, `kivora_announcement_dismissed_v1`) with zero advertising or behavioral tracking pixels.
+
+---
+
+## Architecture & Monorepo File Organization
+
+Kivora separates the presentation/BFF layer (`apps/web`) from the Python analytical & relational service layer (`apps/api`) while maintaining identical `/api/v1/*` JSON schemas across both runtimes.
+
+```text
+.
+├── .env.example                          # Shared environment contract (no secrets)
+├── package.json                          # Workspace root coordinator (echarts, zod)
+├── README.md                             # Platform documentation & visual showcase
+├── docs/
+│   ├── ARCHITECTURE.md                   # Detailed technical design architecture
+│   └── images/
+│       └── screens/                      # 10 Retina (2880x1800) verified app screenshots
+│           ├── 01-hero-orbital-telemetry.png
+│           ├── 02-enterprise-mega-menu.png
+│           ├── 03-capability-explorer-charts.png
+│           ├── 04-global-intelligence-explorer.png
+│           ├── 05-data-sources-methodology.png
+│           ├── 06-dashboard-overview.png
+│           ├── 07-property-dossier-ai.png
+│           ├── 08-actions-kanban-board.png
+│           ├── 09-inspections-maintenance.png
+│           └── 10-reports-analytics-export.png
+├── apps/
+│   ├── api/                              # Python 3.11 + FastAPI + SQLAlchemy + PostGIS backend
+│   │   ├── Dockerfile
+│   │   ├── pyproject.toml                # FastAPI, Uvicorn, HTTPX, PyJWT, ReportLab, Pytest
+│   │   ├── app/
+│   │   │   ├── main.py                   # App factory, CORS, strict security headers, v1 routing
+│   │   │   ├── core/                     # config.py, database.py, rate_limit.py, security.py
+│   │   │   ├── models/                   # SQLAlchemy models (User, Organization, Property, Assessment, Action, Inspection, Audit)
+│   │   │   ├── schemas/                  # Pydantic v2 request/response contracts
+│   │   │   ├── api/routes/               # auth, telemetry, properties, assessments, actions, inspections, advisor, reports, organizations, audit, health
+│   │   │   └── services/                 # risk_engine, ingestion (Open-Meteo/GloFAS/OSM), ai_advisor, recommendations, reports
+│   │   └── tests/                        # Pytest verification suite (RBAC, auth security, risk engine, licensing)
+│   └── web/                              # Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS
+│       ├── Dockerfile
+│       ├── next.config.ts
+│       ├── package.json
+│       ├── tailwind.config.ts
+│       └── src/
+│           ├── design-system/            # Color tokens, typography, breakpoints, nav structure
+│           ├── content/                  # Verified copy for modules, solutions, methodology & resources
+│           ├── lib/                      # api.ts, types.ts, seo/, server/ (store, security, risk engine, PDF)
+│           ├── components/
+│           │   ├── brand/                # Kivora emblem & lockup graphics
+│           │   ├── charts/               # Apache ECharts visualization wrappers
+│           │   ├── forms/                # Contact & Demo Request validated interactive forms
+│           │   ├── marketing/            # Corporate sections, animated orbital telemetry, dual-panel mega-menus
+│           │   ├── AdvisorDrawer.tsx     # Interactive property AI Advisor slide-over
+│           │   ├── ForecastChart.tsx     # Live 7-day precipitation & peak temp visualization
+│           │   ├── ProvenancePanel.tsx   # Source status & license transparency widget
+│           │   └── RiskMapCanvas.tsx     # MapLibre GL JS persistent WebGL map canvas
+│           ├── features/marketing/home/  # GlobalIntelligenceExplorer with live /api/v1/telemetry/live sync
+│           └── app/
+│               ├── (marketing)/          # /, /platform, /platform/[module], /solutions/[slug], /data-and-methodology/*, /security, /resources/*, /documentation, /about, /mission, /partners, /contact, /request-demo
+│               ├── (legal)/              # Legal & Trust Center: /privacy, /terms, /cookies
+│               ├── login/ & register/    # Tenant authentication routes
+│               ├── dashboard/            # Authenticated SaaS workspace (Overview, RiskMap, Properties, Assets, Assessments, Findings, Actions, Inspections, Maintenance, Reports, Notifications, Team & Security, Settings)
+│               └── api/v1/               # Full-stack API endpoints (telemetry/live, auth, properties, assessments, assets, findings, actions, inspections, maintenance, notifications, search, organizations, audit-logs, contact, demo-requests, health)
+```
+
+---
+
+## REST API v1 Endpoints & Role-Based Access Control (RBAC)
+
+Both `apps/web/src/app/api/v1/*` and `apps/api/app/api/routes/*` serve consistent `/api/v1` endpoints:
+
+- `GET /api/v1/health` — System health & database readiness check
+- `GET /api/v1/telemetry/live?lat=...&lon=...&label=...` — Cached (5 min TTL) real-time Open-Meteo Forecast + GloFAS Flood ingestion with explicit status flags
+- `POST /api/v1/auth/register` & `/login` — Organization registration & salted HS256 JWT authentication
+- `GET/POST/DELETE /api/v1/properties` — Tenant-scoped site CRUD with cascade deletion across child assets, findings, and maintenance tasks
+- `POST /api/v1/properties/{id}/assessments` & `GET /api/v1/assessments/map-geojson` — Live hazard assessment engine & MapLibre GeoJSON output
+- `GET/POST/PATCH /api/v1/assets`, `/findings`, `/actions`, `/inspections`, `/maintenance` — Full resilience operations workflow
+- `GET /api/v1/properties/{id}/reports/pdf` & `/csv` — Authorized PDF dossiers & CSV ledger exports
+- `POST /api/v1/properties/{id}/advisor` — Site-grounded resilience Q&A
+- `GET /api/v1/notifications`, `/search`, `/audit-logs`, `/organizations/settings` — Proactive alert inbox, instant search, immutable audit trails, and team administration
+
+### RBAC Permissions
+
+| Action Scope | Owner | Admin | Manager | Member | Viewer |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| View Portfolio, Maps, Analytics & AI Advisor | Yes | Yes | Yes | Yes | Yes |
+| Export PDF Reports & CSV Action Ledgers | Yes | Yes | Yes | Yes | Yes |
+| Manage Properties, Assets, Findings, Actions & Maintenance | Yes | Yes | Yes | No | No |
+| Delete Properties & Cascade Linked Records | Yes | Yes | No | No | No |
+| Manage Team Members, Roles & Organization Settings | Yes | Yes | No | No | No |
+
+---
+
+## Quick Start — Local Development & Python FastAPI Execution
+
+### 1. Clone Repository
+```bash
+git clone https://github.com/shabbirmai124/Kivora.git
+cd Kivora
+cp .env.example .env
+```
+
+### 2. Run Integrated Full-Stack Web App (`apps/web` on Port 3000)
+```bash
+npm install
+npm run dev
+# Available at http://localhost:3000 (serves corporate site, SaaS dashboard, and integrated /api/v1/* endpoints)
+```
+
+### 3. Run Standalone Python FastAPI Backend & Pytest Suite (`apps/api` on Port 8000)
+```bash
+cd apps/api
+python3 -m venv .venv
+source .venv/bin/activate        # Windows PowerShell: .\.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+
+# Verify backend unit & security test suite
+pytest -v
+
+# Start FastAPI server
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+### 4. Production Verification Checks
+```bash
+npm run build                    # Next.js standalone production compilation
+npm run lint                     # Strict TypeScript checking across apps/web
+```
+
+---
+
+## Creator & License Information
+
+**Created & Maintained by:** **Md Shabbir Mia** ([shabbirmia520@gmail.com](mailto:shabbirmia520@gmail.com))  
+**Source Repository:** [https://github.com/shabbirmai124/Kivora](https://github.com/shabbirmai124/Kivora)
+
+Built with **Next.js 16**, **React 19**, **TypeScript**, **Tailwind CSS**, **FastAPI**, **Python**, **PostgreSQL / PostGIS**, **MapLibre GL JS**, and **Apache ECharts**.
