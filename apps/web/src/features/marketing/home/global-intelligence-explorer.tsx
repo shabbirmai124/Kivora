@@ -278,7 +278,7 @@ export function GlobalIntelligenceExplorer() {
         </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.35fr_0.65fr]">
-          <div>
+          <div className="min-w-0">
             {showInteractiveMap ? (
               <LazyRiskMapCanvas
                 features={mapFeatures}
@@ -291,10 +291,11 @@ export function GlobalIntelligenceExplorer() {
                 }}
               />
             ) : (
-              <div className="rounded-xl border border-[#DFE7E0] bg-[#0B302A] p-5 text-white">
+              <div className="overflow-hidden rounded-xl border border-[#DFE7E0] bg-[#0B302A] p-5 text-white">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
                   <div className="flex items-center gap-2 text-xs font-semibold text-[#BBD8C4]">
-                    <Layers className="h-4 w-4" /> Public Reference Regions (Illustrative Coverage Matrix)
+                    <Layers className="h-4 w-4 shrink-0" />
+                    <span>Public Reference Regions (Illustrative Coverage Matrix)</span>
                   </div>
                   <span className="font-mono text-[11px] text-white/70 tabular-nums">
                     Showing {filteredStations.length} of {REFERENCE_STATIONS.length} reference stations
@@ -314,15 +315,15 @@ export function GlobalIntelligenceExplorer() {
                           key={st.id}
                           type="button"
                           onClick={() => setSelectedStation(st)}
-                          className={`rounded-lg border p-4 text-left transition ${
+                          className={`min-w-0 rounded-lg border p-4 text-left transition ${
                             active
                               ? "border-[#BBD8C4] bg-[#245D4D]"
                               : "border-white/15 bg-white/5 hover:border-white/35"
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-sm font-semibold text-white">{st.name}</span>
-                            <span className="rounded border border-white/25 px-1.5 py-0.5 text-[10px] font-medium uppercase text-[#BBD8C4]">
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="min-w-0 break-words text-sm font-semibold text-white">{st.name}</span>
+                            <span className="shrink-0 rounded border border-white/25 px-1.5 py-0.5 text-[10px] font-medium uppercase text-[#BBD8C4]">
                               {st.hazardFocus}
                             </span>
                           </div>
@@ -353,7 +354,7 @@ export function GlobalIntelligenceExplorer() {
           </div>
 
           {/* Location Detail Drawer Panel */}
-          <aside className="rounded-xl border border-[#DFE7E0] bg-[#F2F6F1] p-5 flex flex-col justify-between">
+          <aside className="min-w-0 rounded-xl border border-[#DFE7E0] bg-[#F2F6F1] p-5 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#245D4D]">

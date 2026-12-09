@@ -7,6 +7,7 @@ import { PLATFORM_MODULES } from "@/content/platform-modules";
 import { buildMarketingMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbJsonLd } from "@/lib/seo/structured-data";
 import { GlobalIntelligenceExplorer } from "@/features/marketing/home/global-intelligence-explorer";
+import { PlatformModuleDemo } from "@/components/marketing/platform-module-demo";
 import { ClosingCta } from "@/components/marketing/closing-cta";
 
 const MODULE_SCREENSHOTS: Record<string, { src: string; caption: string }> = {
@@ -119,7 +120,11 @@ export default async function PlatformModulePage({
         </div>
       </section>
 
-      {showInteractiveExplorer ? <GlobalIntelligenceExplorer /> : null}
+      {showInteractiveExplorer ? (
+        <GlobalIntelligenceExplorer />
+      ) : (
+        <PlatformModuleDemo moduleSlug={spec.slug} />
+      )}
 
       <section className="py-16">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">

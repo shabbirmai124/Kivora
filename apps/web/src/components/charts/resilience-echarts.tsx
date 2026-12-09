@@ -8,6 +8,8 @@ export interface ChartSeriesItem {
   data: number[];
   color: string;
   yAxisIndex?: number;
+  showValueLabel?: boolean;
+  valueUnit?: string;
 }
 
 interface ResilienceEChartProps {
@@ -52,20 +54,29 @@ export function ResilienceEChart({
           textStyle: { color: "#FFFFFF", fontSize: 12 },
         },
         legend: {
-          bottom: 0,
+          bottom: 2,
+          itemGap: 16,
           textStyle: { color: "#64736B", fontSize: 11 },
         },
         grid: {
-          top: 22,
-          left: 44,
-          right: hasRightAxis ? 44 : 20,
-          bottom: 40,
+          top: 32,
+          left: 16,
+          right: hasRightAxis ? 16 : 16,
+          bottom: 50,
+          containLabel: true,
         },
         xAxis: {
           type: "category",
           data: xLabels,
           axisLine: { lineStyle: { color: "#DFE7E0" } },
-          axisLabel: { color: "#64736B", fontSize: 11 },
+          axisLabel: {
+            color: "#64736B",
+            fontSize: 11,
+            margin: 10,
+            interval: 0,
+            width: 112,
+            overflow: "truncate",
+          },
         },
         yAxis: hasRightAxis
           ? [
@@ -99,14 +110,36 @@ export function ResilienceEChart({
           barMaxWidth: 28,
           itemStyle: { color: s.color, borderRadius: s.type === "bar" ? [4, 4, 0, 0] : 0 },
           lineStyle: s.type === "line" ? { width: 2.5, color: s.color } : undefined,
+          label: s.showValueLabel
+            ? {
+                show: true,
+                position: "top",
+                color: s.type === "line" ? "#8A5A00" : "#1E5C8B",
+                fontSize: 10,
+                fontWeight: 600,
+                formatter: (params: { value?: number }) => {
+                  const val = typeof params.value === "number" ? params.value : 0;
+                  if (s.type === "bar" && val <= 0) return "";
+                  return `${Math.round(val)}${s.valueUnit || ""}`;
+                },
+              }
+            : undefined,
           data: s.data,
         })),
       });
 
       const handleResize = () => chart.resize();
       window.addEventListener("resize", handleResize);
+      const observer =
+        typeof ResizeObserver !== "undefined"
+          ? new ResizeObserver(() => chart.resize())
+          : null;
+      if (observer && containerRef.current) {
+        observer.observe(containerRef.current);
+      }
       return () => {
         window.removeEventListener("resize", handleResize);
+        observer?.disconnect();
       };
     }
 

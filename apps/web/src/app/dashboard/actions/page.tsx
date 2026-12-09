@@ -459,7 +459,7 @@ export default function ActionsPlannerPage() {
               ) : (
                 <div className="space-y-2.5">
                   {bucket.items.map((act) => (
-                    <div key={act.id} className="rounded-lg border border-[#DFE7E0] bg-white p-3 space-y-1.5">
+                    <div key={act.id} className="rounded-lg border border-[#DFE7E0] bg-white p-3 space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <span className="text-xs font-semibold text-[#0B302A]">{act.title}</span>
                         <RiskBadge tier={act.priority} />
@@ -474,6 +474,22 @@ export default function ActionsPlannerPage() {
                         <span className="font-mono">
                           {act.due_date ? new Date(act.due_date).toLocaleDateString() : "No date set"}
                         </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 border-t border-[#DFE7E0]/70 pt-2">
+                        <span className="font-mono text-[10px] text-[#64736B] tabular-nums">
+                          {act.currency_code} {act.estimated_cost_min.toFixed(0)}–{act.estimated_cost_max.toFixed(0)}
+                        </span>
+                        <select
+                          aria-label={`Calendar status for ${act.title}`}
+                          value={act.status}
+                          onChange={(e) => void patchAction(act.id, { status: e.target.value })}
+                          className="rounded border border-[#DFE7E0] bg-white px-2 py-0.5 text-[11px] text-[#16231E]"
+                        >
+                          <option value="open">Open</option>
+                          <option value="in_progress">In Progress</option>
+                          <option value="completed">Completed</option>
+                          <option value="deferred">Deferred</option>
+                        </select>
                       </div>
                     </div>
                   ))}

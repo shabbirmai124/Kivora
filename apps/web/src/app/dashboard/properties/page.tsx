@@ -23,6 +23,7 @@ export default function PropertiesPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [portfolioQuery, setPortfolioQuery] = useState("");
   const [geoResults, setGeoResults] = useState<GeocodeResult[]>([]);
+  const [geoSearched, setGeoSearched] = useState(false);
   const [searching, setSearching] = useState(false);
 
   const [name, setName] = useState("");
@@ -59,12 +60,14 @@ export default function PropertiesPage() {
   async function handleGeocode() {
     if (searchQuery.trim().length < 2) return;
     setSearching(true);
+    setGeoSearched(false);
     setError(null);
     try {
       const results = await apiFetch<GeocodeResult[]>(
         `/properties/geocode?q=${encodeURIComponent(searchQuery.trim())}`
       );
       setGeoResults(results);
+      setGeoSearched(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Geocoding lookup failed.");
     } finally {
@@ -173,7 +176,16 @@ export default function PropertiesPage() {
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setGeoSearched(false);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void handleGeocode();
+                  }
+                }}
                 placeholder="Search city, district, or street (e.g., Motijheel Dhaka, Manila, Rotterdam)..."
                 className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-600"
               />
@@ -204,6 +216,10 @@ export default function PropertiesPage() {
                   </button>
                 ))}
               </div>
+            ) : geoSearched ? (
+              <p className="text-xs text-slate-600">
+                No matching locations returned. Click directly on the map below or enter latitude/longitude manually.
+              </p>
             ) : null}
 
             <RiskMapCanvas

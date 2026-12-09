@@ -2,15 +2,18 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   CheckCircle2,
   Download,
   FileSpreadsheet,
+  Pencil,
   Play,
   Plus,
   ShieldCheck,
+  Sparkles,
+  Trash2,
 } from "lucide-react";
 import { AdvisorDrawer } from "@/components/AdvisorDrawer";
 import { ForecastChart } from "@/components/ForecastChart";
@@ -32,6 +35,7 @@ type TabId = "overview" | "assets" | "findings" | "actions" | "maintenance" | "p
 
 export default function PropertyDetailPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const propertyId = params.id;
 
   const [tab, setTab] = useState<TabId>("overview");
@@ -46,6 +50,15 @@ export default function PropertyDetailPage() {
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editElevation, setEditElevation] = useState("0");
+  const [editDrainage, setEditDrainage] = useState("fair");
+  const [editRoof, setEditRoof] = useState("concrete");
+  const [editHasBasement, setEditHasBasement] = useState(false);
+  const [editBackupPower, setEditBackupPower] = useState(false);
 
   const [newTitle, setNewTitle] = useState("");
   const [newPriority, setNewPriority] = useState<"critical" | "high" | "medium" | "low">("medium");
@@ -70,6 +83,12 @@ export default function PropertyDetailPage() {
           apiFetch<MaintenanceOut[]>(`/maintenance?property_id=${propertyId}`),
         ]);
       setProperty(propData);
+      setEditName(propData.name);
+      setEditElevation(String(propData.ground_floor_elevation_m));
+      setEditDrainage(propData.drainage_condition);
+      setEditRoof(propData.roof_type);
+      setEditHasBasement(propData.has_basement);
+      setEditBackupPower(propData.backup_power);
       setAssessments(assessData);
       setActions(actionData);
       setAssets(assetData);
@@ -163,6 +182,43 @@ export default function PropertyDetailPage() {
     }
   }
 
+  async function handleSavePropertyEdit(e: React.FormEvent) {
+    e.preventDefault();
+    if (editName.trim().length < 2) return;
+    setSavingEdit(true);
+    setError(null);
+    try {
+      await apiFetch(`/properties/${propertyId}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          name: editName.trim(),
+          ground_floor_elevation_m: Number(editElevation) || 0,
+          drainage_condition: editDrainage,
+          roof_type: editRoof,
+          has_basement: editHasBasement,
+          backup_power: editBackupPower,
+        }),
+      });
+      setEditOpen(false);
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update property.");
+    } finally {
+      setSavingEdit(false);
+    }
+  }
+
+  async function handleDeleteProperty() {
+    setError(null);
+    try {
+      await apiFetch(`/properties/${propertyId}`, { method: "DELETE" });
+      router.push("/dashboard/properties");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Deleting properties requires owner or admin permissions.");
+      setConfirmDelete(false);
+    }
+  }
+
   if (loading && !property) {
     return <div className="py-12 text-center text-sm text-[#64736B]">Loading property intelligence...</div>;
   }
@@ -225,6 +281,13 @@ export default function PropertyDetailPage() {
           </button>
           <button
             type="button"
+            onClick={() => setTab("provenance")}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#BBD8C4] bg-[#EEF6F1] px-3.5 py-2 text-xs font-semibold text-[#0B302A] hover:bg-[#BBD8C4]/40"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#245D4D]" /> AI Advisor
+          </button>
+          <button
+            type="button"
             onClick={() =>
               void downloadAuthorizedFile(
                 `/properties/${propertyId}/reports/pdf`,
@@ -251,8 +314,117 @@ export default function PropertyDetailPage() {
           >
             <FileSpreadsheet className="h-3.5 w-3.5" /> CSV
           </button>
+          <button
+            type="button"
+            onClick={() => setEditOpen((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DFE7E0] bg-white px-3.5 py-2 text-xs font-semibold text-[#16231E] hover:bg-[#F2F6F1]"
+          >
+            <Pencil className="h-3.5 w-3.5" /> {editOpen ? "Cancel Edit" : "Edit"}
+          </button>
+          {confirmDelete ? (
+            <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#F3C6C6] bg-[#FDF2F2] px-2.5 py-1.5 text-xs">
+              <span className="font-semibold text-[#9E2A2B]">Delete site?</span>
+              <button
+                type="button"
+                onClick={() => void handleDeleteProperty()}
+                className="rounded bg-[#9E2A2B] px-2 py-0.5 font-semibold text-white hover:bg-[#7F1D1D]"
+              >
+                Confirm
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(false)}
+                className="rounded border border-[#DFE7E0] bg-white px-2 py-0.5 text-[#16231E]"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(true)}
+              aria-label="Delete property"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#DFE7E0] bg-white px-3 py-2 text-xs font-semibold text-[#9E2A2B] hover:border-[#F3C6C6] hover:bg-[#FDF2F2]"
+            >
+              <Trash2 className="h-3.5 w-3.5" /> Delete
+            </button>
+          )}
         </div>
       </div>
+
+      {editOpen ? (
+        <form onSubmit={handleSavePropertyEdit} className="rounded-xl border border-[#BBD8C4] bg-white p-5 space-y-4">
+          <div className="text-sm font-semibold text-[#0B302A]">Update Facility Profile</div>
+          <div className="grid gap-3 sm:grid-cols-4">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-[#16231E]">Property Name</label>
+              <input
+                type="text"
+                required
+                minLength={2}
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-[#DFE7E0] px-3 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#16231E]">Elevation (m)</label>
+              <input
+                type="number"
+                step="0.1"
+                value={editElevation}
+                onChange={(e) => setEditElevation(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-[#DFE7E0] px-3 py-2 text-xs font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#16231E]">Drainage</label>
+              <select
+                value={editDrainage}
+                onChange={(e) => setEditDrainage(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-[#DFE7E0] bg-white px-3 py-2 text-xs"
+              >
+                <option value="good">Good</option>
+                <option value="fair">Fair</option>
+                <option value="poor">Poor</option>
+                <option value="unknown">Unknown</option>
+              </select>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-4 text-xs text-[#16231E]">
+              <select
+                value={editRoof}
+                onChange={(e) => setEditRoof(e.target.value)}
+                aria-label="Roof type"
+                className="rounded-lg border border-[#DFE7E0] bg-white px-3 py-1.5 text-xs"
+              >
+                <option value="concrete">Concrete</option>
+                <option value="metal_uninsulated">Metal (Uninsulated)</option>
+                <option value="metal_insulated">Metal (Insulated)</option>
+                <option value="flat_membrane">Flat Membrane</option>
+                <option value="shingle">Shingle</option>
+                <option value="tile">Tile</option>
+              </select>
+              <label className="inline-flex items-center gap-1.5">
+                <input type="checkbox" checked={editHasBasement} onChange={(e) => setEditHasBasement(e.target.checked)} />
+                Basement
+              </label>
+              <label className="inline-flex items-center gap-1.5">
+                <input type="checkbox" checked={editBackupPower} onChange={(e) => setEditBackupPower(e.target.checked)} />
+                Backup Power
+              </label>
+            </div>
+            <button
+              type="submit"
+              disabled={savingEdit}
+              className="rounded-lg bg-[#0B302A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#245D4D] disabled:opacity-50"
+            >
+              {savingEdit ? "Saving..." : "Save Changes"}
+            </button>
+          </div>
+        </form>
+      ) : null}
 
       {error ? (
         <div role="alert" className="rounded-lg border border-[#F3C6C6] bg-[#FDF2F2] p-3 text-xs font-medium text-[#9E2A2B]">

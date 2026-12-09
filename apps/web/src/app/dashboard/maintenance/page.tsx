@@ -132,7 +132,13 @@ export default function MaintenanceCentrePage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <Link
+            href="/dashboard/inspections"
+            className="rounded-lg border border-[#DFE7E0] bg-white px-3 py-2 font-semibold text-[#0B302A] hover:border-[#245D4D]"
+          >
+            Site Inspections &rarr;
+          </Link>
           <span className="rounded-lg border border-[#DFE7E0] bg-white px-3 py-2 text-[#64736B]">
             <strong className="mr-1 font-mono text-[#0B302A] tabular-nums">{scheduledCount}</strong> scheduled
           </span>

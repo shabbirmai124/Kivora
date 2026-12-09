@@ -34,6 +34,23 @@ export default function LoginPage() {
     }
   }
 
+  async function handleDemoLogin() {
+    setLoading(true);
+    setError(null);
+    try {
+      const auth = await apiFetch<AuthResponse>("/auth/demo", {
+        method: "POST",
+        skipAuth: true,
+      });
+      saveAuthSession(auth);
+      router.push("/dashboard");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to start demo workspace.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#F2F6F1] px-4 py-10">
       <div className="mx-auto w-full max-w-md">
@@ -98,6 +115,17 @@ export default function LoginPage() {
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
+
+        <div className="mt-4 border-t border-[#DFE7E0] pt-4">
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => void handleDemoLogin()}
+            className="w-full rounded-lg border border-[#245D4D] bg-[#EEF6F1] py-2.5 text-xs font-semibold text-[#0B302A] transition hover:bg-[#DFE7E0]/60 disabled:opacity-50"
+          >
+            Launch Instant Demo Workspace (3 Sample Properties)
+          </button>
+        </div>
 
         <p className="mt-6 text-center text-xs text-[#64736B]">
           New organization?{" "}
