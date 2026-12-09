@@ -1,0 +1,56 @@
+import React from "react";
+import type { Metadata } from "next";
+import { buildMarketingMetadata } from "@/lib/seo/metadata";
+import { ClosingCta } from "@/components/marketing/closing-cta";
+
+export const metadata: Metadata = buildMarketingMetadata({
+  title: "Mission & Vision",
+  description: "Changing the Future Is Our Mission — why practical climate resilience requires accountable execution.",
+  path: "/mission",
+});
+
+export default function MissionPage() {
+  return (
+    <>
+      <section className="border-b border-[#DFE7E0] bg-[#0B302A] py-16 text-white lg:py-24">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#BBD8C4]">
+            Mission &amp; Vision
+          </p>
+          <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold tracking-tight sm:text-5xl">
+            Changing the Future Is Our Mission.
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-white/80">
+            Environmental hazards threaten homes, clinics, cold-storage depots, and local livelihoods long before headline disasters occur. Practical software can make evidence clearer and readiness measurable.
+          </p>
+        </div>
+      </section>
+
+      <section className="py-16">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 grid gap-6 md:grid-cols-3">
+          {[
+            {
+              title: "Accessibility Over Complexity",
+              body: "Teams of five people running a small logistics hub deserve the same clarity of meteorological and drainage context as large institutions.",
+            },
+            {
+              title: "Evidence Over Speculation",
+              body: "Preparedness investments require honest data attribution, clear timestamps, and documented uncertainty rather than black-box predictions.",
+            },
+            {
+              title: "Action Over Static Reports",
+              body: "Risk insight only matters when translated into an assigned task, a scheduled inspection, and verified completion on site.",
+            },
+          ].map((pillar) => (
+            <div key={pillar.title} className="rounded-xl border border-[#DFE7E0] bg-white p-6">
+              <h2 className="font-display text-lg font-bold text-[#0B302A]">{pillar.title}</h2>
+              <p className="mt-2.5 text-sm leading-6 text-[#64736B]">{pillar.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <ClosingCta />
+    </>
+  );
+}

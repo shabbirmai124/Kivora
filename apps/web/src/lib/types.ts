@@ -151,6 +151,90 @@ export interface InspectionOut {
   created_at: string;
 }
 
+export interface AssetOut {
+  id: string;
+  organization_id: string;
+  property_id: string;
+  property_name: string;
+  name: string;
+  category: string;
+  criticality: "critical" | "high" | "medium" | "low";
+  status: "operational" | "attention_needed" | "offline" | "retired";
+  location_zone: string;
+  last_serviced_at: string | null;
+  notes: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FindingOut {
+  id: string;
+  organization_id: string;
+  property_id: string;
+  property_name: string;
+  assessment_id: string | null;
+  title: string;
+  description: string;
+  hazard_category: string;
+  severity: "critical" | "high" | "medium" | "low";
+  status: "open" | "reviewed" | "mitigated" | "accepted";
+  evidence_source: string;
+  linked_action_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MaintenanceOut {
+  id: string;
+  organization_id: string;
+  property_id: string;
+  property_name: string;
+  asset_id: string | null;
+  asset_name: string | null;
+  title: string;
+  interval_days: number;
+  status: "scheduled" | "overdue" | "completed";
+  assigned_to_name: string;
+  due_at: string;
+  completed_at: string | null;
+  notes: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NotificationItemOut {
+  id: string;
+  category: "action" | "inspection" | "maintenance" | "assessment" | "organization";
+  severity: "info" | "warning" | "alert";
+  title: string;
+  detail: string;
+  href: string;
+  created_at: string;
+  read: boolean;
+}
+
+export interface OrganizationSettingsOut {
+  organization_id: string;
+  name: string;
+  industry: string;
+  country_code: string;
+  currency_code: string;
+  timezone: string;
+  measurement_system: "metric" | "imperial";
+  retention_days: number;
+  email_alerts_enabled: boolean;
+  inspection_reminder_days: number;
+  updated_at: string;
+}
+
+export interface SearchResultItem {
+  id: string;
+  type: "property" | "asset" | "finding" | "action" | "inspection" | "maintenance";
+  title: string;
+  subtitle: string;
+  href: string;
+}
+
 export interface CitationItem {
   source_id: string;
   title: string;

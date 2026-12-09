@@ -371,13 +371,13 @@ export default function PropertiesPage() {
                     key={asset}
                     type="button"
                     onClick={() => toggleAsset(asset)}
-                    className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                    className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                       active
-                        ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                        : "border-slate-200 bg-white text-slate-600"
+                        ? "border-[#245D4D] bg-[#EEF6F1] text-[#0B302A]"
+                        : "border-[#DFE7E0] bg-white text-[#64736B] hover:border-[#BBD8C4]"
                     }`}
                   >
-                    {asset.replace("_", " ")}
+                    {asset.replace(/_/g, " ")}
                   </button>
                 );
               })}

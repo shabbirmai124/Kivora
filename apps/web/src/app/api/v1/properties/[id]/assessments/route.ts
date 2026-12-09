@@ -124,6 +124,37 @@ export async function POST(
       });
     }
 
+    const existingFindingTitles = new Set(
+      store.findings
+        .filter((f) => f.property_id === prop.id && f.status !== "mitigated")
+        .map((f) => f.title)
+    );
+    const hazardFindings: Array<{ key: string; tier: string; score: number; label: string }> = [
+      { key: "flood", tier: scores.flood_tier, score: scores.flood_score, label: "Flood exposure threshold exceeded" },
+      { key: "heat", tier: scores.heat_tier, score: scores.heat_score, label: "Extreme heat stress indicator elevated" },
+      { key: "storm", tier: scores.storm_tier, score: scores.storm_score, label: "Storm and wind gust exposure elevated" },
+      { key: "drought", tier: scores.drought_tier, score: scores.drought_score, label: "Drought / moisture deficit indicator elevated" },
+    ];
+    for (const hf of hazardFindings) {
+      if ((hf.tier === "high" || hf.tier === "elevated") && !existingFindingTitles.has(hf.label)) {
+        store.findings.push({
+          id: newId(),
+          organization_id: prop.organization_id,
+          property_id: prop.id,
+          assessment_id: assessment.id,
+          title: hf.label,
+          description: `Live telemetry and facility profile yielded a ${hf.tier} indicator (${hf.score.toFixed(1)}/100) for ${hf.key}.`,
+          hazard_category: hf.key,
+          severity: hf.tier === "high" ? "high" : "medium",
+          status: "open",
+          evidence_source: "Open-Meteo / GloFAS / Facility Vulnerability Model",
+          linked_action_id: null,
+          created_at: now,
+          updated_at: now,
+        });
+      }
+    }
+
     prop.updated_at = now;
     saveStore();
 

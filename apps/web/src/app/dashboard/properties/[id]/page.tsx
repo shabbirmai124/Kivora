@@ -17,15 +17,31 @@ import { ForecastChart } from "@/components/ForecastChart";
 import { ProvenancePanel } from "@/components/ProvenancePanel";
 import { RiskBadge } from "@/components/RiskBadge";
 import { apiFetch, downloadAuthorizedFile } from "@/lib/api";
-import type { ActionOut, PropertyOut, RiskAssessmentOut } from "@/lib/types";
+import type {
+  ActionOut,
+  AssetOut,
+  FindingOut,
+  InspectionOut,
+  MaintenanceOut,
+  PropertyOut,
+  RiskAssessmentOut,
+} from "@/lib/types";
+
+type TabId = "overview" | "assets" | "findings" | "actions" | "maintenance" | "provenance";
 
 export default function PropertyDetailPage() {
   const params = useParams<{ id: string }>();
   const propertyId = params.id;
 
+  const [tab, setTab] = useState<TabId>("overview");
   const [property, setProperty] = useState<PropertyOut | null>(null);
   const [assessments, setAssessments] = useState<RiskAssessmentOut[]>([]);
   const [actions, setActions] = useState<ActionOut[]>([]);
+  const [assets, setAssets] = useState<AssetOut[]>([]);
+  const [findings, setFindings] = useState<FindingOut[]>([]);
+  const [inspections, setInspections] = useState<InspectionOut[]>([]);
+  const [maintenance, setMaintenance] = useState<MaintenanceOut[]>([]);
+
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,18 +50,31 @@ export default function PropertyDetailPage() {
   const [newPriority, setNewPriority] = useState<"critical" | "high" | "medium" | "low">("medium");
   const [evidenceDraft, setEvidenceDraft] = useState<Record<string, string>>({});
 
+  const [assetName, setAssetName] = useState("");
+  const [assetCategory, setAssetCategory] = useState("hvac_cooling");
+  const [assetCriticality, setAssetCriticality] = useState<"critical" | "high" | "medium" | "low">("high");
+
   const loadAll = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [propData, assessData, actionData] = await Promise.all([
-        apiFetch<PropertyOut>(`/properties/${propertyId}`),
-        apiFetch<RiskAssessmentOut[]>(`/properties/${propertyId}/assessments`),
-        apiFetch<ActionOut[]>(`/actions?property_id=${propertyId}`),
-      ]);
+      const [propData, assessData, actionData, assetData, findingData, inspData, maintData] =
+        await Promise.all([
+          apiFetch<PropertyOut>(`/properties/${propertyId}`),
+          apiFetch<RiskAssessmentOut[]>(`/properties/${propertyId}/assessments`),
+          apiFetch<ActionOut[]>(`/actions?property_id=${propertyId}`),
+          apiFetch<AssetOut[]>(`/assets?property_id=${propertyId}`),
+          apiFetch<FindingOut[]>(`/findings?property_id=${propertyId}`),
+          apiFetch<InspectionOut[]>(`/inspections?property_id=${propertyId}`),
+          apiFetch<MaintenanceOut[]>(`/maintenance?property_id=${propertyId}`),
+        ]);
       setProperty(propData);
       setAssessments(assessData);
       setActions(actionData);
+      setAssets(assetData);
+      setFindings(findingData);
+      setInspections(inspData);
+      setMaintenance(maintData);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load property details.");
     } finally {
@@ -61,9 +90,7 @@ export default function PropertyDetailPage() {
     setRunning(true);
     setError(null);
     try {
-      await apiFetch<RiskAssessmentOut>(`/properties/${propertyId}/assessments`, {
-        method: "POST",
-      });
+      await apiFetch<RiskAssessmentOut>(`/properties/${propertyId}/assessments`, { method: "POST" });
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to run assessment.");
@@ -95,10 +122,7 @@ export default function PropertyDetailPage() {
     try {
       await apiFetch<ActionOut>(`/actions/${actionId}`, {
         method: "PATCH",
-        body: JSON.stringify({
-          status,
-          evidence_notes: evidenceDraft[actionId],
-        }),
+        body: JSON.stringify({ status, evidence_notes: evidenceDraft[actionId] }),
       });
       await loadAll();
     } catch (err) {
@@ -106,13 +130,45 @@ export default function PropertyDetailPage() {
     }
   }
 
+  async function handleAddAsset(e: React.FormEvent) {
+    e.preventDefault();
+    if (assetName.trim().length < 2) return;
+    try {
+      await apiFetch<AssetOut>("/assets", {
+        method: "POST",
+        body: JSON.stringify({
+          property_id: propertyId,
+          name: assetName.trim(),
+          category: assetCategory,
+          criticality: assetCriticality,
+        }),
+      });
+      setAssetName("");
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to add asset.");
+    }
+  }
+
+  async function handleConvertFinding(findingId: string) {
+    try {
+      await apiFetch(`/findings/${findingId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ convert_to_action: true }),
+      });
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to convert finding.");
+    }
+  }
+
   if (loading && !property) {
-    return <div className="py-12 text-center text-sm text-slate-500">Loading property intelligence...</div>;
+    return <div className="py-12 text-center text-sm text-[#64736B]">Loading property intelligence...</div>;
   }
 
   if (!property) {
     return (
-      <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
+      <div className="rounded-xl border border-[#F3C6C6] bg-[#FDF2F2] p-6 text-sm text-[#9E2A2B]">
         {error || "Property not found."}
       </div>
     );
@@ -120,31 +176,39 @@ export default function PropertyDetailPage() {
 
   const latest = assessments[0] || null;
 
+  const tabs: Array<{ id: TabId; label: string; count?: number }> = [
+    { id: "overview", label: "Overview & Risk" },
+    { id: "assets", label: "Assets", count: assets.length },
+    { id: "findings", label: "Findings", count: findings.length },
+    { id: "actions", label: "Action Plan", count: actions.length },
+    { id: "maintenance", label: "Inspections & Maintenance", count: inspections.length + maintenance.length },
+    { id: "provenance", label: "Provenance & AI" },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Link
             href="/dashboard/properties"
-            className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-emerald-700"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#245D4D] hover:text-[#0B302A]"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Properties
           </Link>
-          <div className="mt-1 flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold text-slate-900">{property.name}</h1>
+          <div className="mt-1.5 flex flex-wrap items-center gap-3">
+            <h1 className="font-display text-2xl font-bold text-[#0B302A]">{property.name}</h1>
             {latest ? (
               <RiskBadge tier={latest.overall_tier} score={latest.overall_score} />
             ) : (
               <RiskBadge tier="unassessed" />
             )}
           </div>
-          <p className="mt-1 text-xs text-slate-600">
-            {[property.city, property.country].filter(Boolean).join(", ") || "Registered Site"} &middot;{" "}
-            <span className="font-mono">
+          <p className="mt-1 text-xs text-[#64736B]">
+            {[property.city, property.country].filter(Boolean).join(", ") || "Registered Site"} ·{" "}
+            <span className="font-mono tabular-nums">
               {property.latitude.toFixed(4)}, {property.longitude.toFixed(4)}
             </span>{" "}
-            &middot; {property.building_type.replace("_", " ")} &middot; Elevation{" "}
-            {property.ground_floor_elevation_m}m
+            · {property.building_type.replace(/_/g, " ")} · Elevation {property.ground_floor_elevation_m}m
           </p>
         </div>
 
@@ -153,9 +217,9 @@ export default function PropertyDetailPage() {
             type="button"
             onClick={handleRunAssessment}
             disabled={running}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B302A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#245D4D] disabled:opacity-50"
           >
-            <Play className="h-4 w-4" />
+            <Play className="h-3.5 w-3.5" />
             {running ? "Fetching Live Telemetry..." : "Run Live Assessment"}
           </button>
           <button
@@ -166,9 +230,9 @@ export default function PropertyDetailPage() {
                 `kivora-report-${property.name.toLowerCase().replace(/\s+/g, "-")}.pdf`
               )
             }
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DFE7E0] bg-white px-3.5 py-2 text-xs font-semibold text-[#16231E] hover:bg-[#F2F6F1]"
           >
-            <Download className="h-4 w-4" /> PDF Report
+            <Download className="h-3.5 w-3.5" /> PDF Report
           </button>
           <button
             type="button"
@@ -178,135 +242,295 @@ export default function PropertyDetailPage() {
                 `kivora-data-${property.name.toLowerCase().replace(/\s+/g, "-")}.csv`
               )
             }
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DFE7E0] bg-white px-3.5 py-2 text-xs font-semibold text-[#16231E] hover:bg-[#F2F6F1]"
           >
-            <FileSpreadsheet className="h-4 w-4" /> CSV
+            <FileSpreadsheet className="h-3.5 w-3.5" /> CSV
           </button>
         </div>
       </div>
 
       {error ? (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">{error}</div>
+        <div role="alert" className="rounded-lg border border-[#F3C6C6] bg-[#FDF2F2] p-3 text-xs font-medium text-[#9E2A2B]">
+          {error}
+        </div>
       ) : null}
 
-      {latest ? (
-        <>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <ShieldCheck className="h-4 w-4 text-emerald-700" />
-                Assessment Summary
-              </div>
-              <span className="rounded-full bg-slate-100 px-3 py-0.5 text-xs font-medium text-slate-700">
-                Confidence: <strong className="uppercase">{latest.confidence_level}</strong> &middot;{" "}
-                {new Date(latest.assessed_at).toLocaleString()}
-              </span>
+      {/* Property Profile Tabs */}
+      <div className="flex flex-wrap gap-1.5 border-b border-[#DFE7E0] pb-3" role="tablist">
+        {tabs.map((t) => {
+          const active = tab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setTab(t.id)}
+              className={`rounded-md px-3.5 py-2 text-xs font-semibold transition ${
+                active
+                  ? "bg-[#0B302A] text-white"
+                  : "border border-[#DFE7E0] bg-white text-[#16231E] hover:border-[#245D4D]"
+              }`}
+            >
+              {t.label}
+              {typeof t.count === "number" ? (
+                <span className={`ml-1.5 font-mono tabular-nums ${active ? "text-[#BBD8C4]" : "text-[#64736B]"}`}>
+                  ({t.count})
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+
+      {tab === "overview" ? (
+        <div className="space-y-6">
+          <div className="grid gap-4 rounded-xl border border-[#DFE7E0] bg-white p-5 sm:grid-cols-4 text-xs">
+            <div>
+              <div className="text-[#64736B]">Basement</div>
+              <div className="mt-1 font-semibold text-[#0B302A]">{property.has_basement ? "Yes" : "No"}</div>
             </div>
-            <p className="mt-2 text-sm text-slate-700">{latest.summary}</p>
-            {latest.nearby_context?.status === "ok" ? (
-              <p className="mt-2 text-xs text-slate-500">
-                OpenStreetMap context: {latest.nearby_context.emergency_facilities_2km ?? 0} emergency/health
-                facilities within 2 km &middot; {latest.nearby_context.waterways_1500m ?? 0} mapped waterways within
-                1.5 km.
-              </p>
-            ) : null}
+            <div>
+              <div className="text-[#64736B]">Drainage Condition</div>
+              <div className="mt-1 font-semibold capitalize text-[#0B302A]">{property.drainage_condition}</div>
+            </div>
+            <div>
+              <div className="text-[#64736B]">Roof Material</div>
+              <div className="mt-1 font-semibold capitalize text-[#0B302A]">{property.roof_type.replace(/_/g, " ")}</div>
+            </div>
+            <div>
+              <div className="text-[#64736B]">Backup Power</div>
+              <div className="mt-1 font-semibold text-[#0B302A]">{property.backup_power ? "Installed" : "None recorded"}</div>
+            </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { label: "Flood Exposure", score: latest.flood_score, tier: latest.flood_tier },
-              { label: "Extreme Heat", score: latest.heat_score, tier: latest.heat_tier },
-              { label: "Storm & Wind", score: latest.storm_score, tier: latest.storm_tier },
-              { label: "Drought & Water Stress", score: latest.drought_score, tier: latest.drought_tier },
-            ].map((card) => (
-              <div key={card.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <div className="text-xs font-medium text-slate-500">{card.label}</div>
-                <div className="mt-2 flex items-baseline justify-between">
-                  <span className="text-2xl font-bold text-slate-900">{card.score.toFixed(1)}</span>
-                  <RiskBadge tier={card.tier} />
+          {latest ? (
+            <>
+              <div className="rounded-xl border border-[#DFE7E0] bg-white p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[#0B302A]">
+                    <ShieldCheck className="h-4 w-4 text-[#245D4D]" />
+                    Latest Assessment Summary
+                  </div>
+                  <span className="rounded border border-[#DFE7E0] bg-[#F2F6F1] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#16231E]">
+                    Confidence: {latest.confidence_level.toUpperCase()} · {new Date(latest.assessed_at).toLocaleString()}
+                  </span>
                 </div>
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                  <div
-                    className="h-full rounded-full bg-emerald-600"
-                    style={{ width: `${Math.min(100, card.score)}%` }}
-                  />
-                </div>
+                <p className="mt-2.5 text-sm leading-6 text-[#16231E]">{latest.summary}</p>
+                {latest.nearby_context?.status === "ok" ? (
+                  <p className="mt-2 text-xs text-[#64736B]">
+                    OpenStreetMap context: {latest.nearby_context.emergency_facilities_2km ?? 0} emergency/health facilities within 2 km ·{" "}
+                    {latest.nearby_context.waterways_1500m ?? 0} mapped waterways within 1.5 km.
+                  </p>
+                ) : null}
               </div>
-            ))}
-          </div>
 
-          <ForecastChart series={latest.forecast_series} />
-        </>
-      ) : (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
-          <p className="text-sm font-semibold text-slate-800">No environmental assessment run yet.</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Click &ldquo;Run Live Assessment&rdquo; to ingest real Open-Meteo, GloFAS flood, ERA5 baseline, and
-            OpenStreetMap context for this property.
-          </p>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {[
+                  { label: "Flood Exposure", score: latest.flood_score, tier: latest.flood_tier },
+                  { label: "Extreme Heat", score: latest.heat_score, tier: latest.heat_tier },
+                  { label: "Storm & Wind", score: latest.storm_score, tier: latest.storm_tier },
+                  { label: "Drought & Water Stress", score: latest.drought_score, tier: latest.drought_tier },
+                ].map((card) => (
+                  <div key={card.label} className="rounded-xl border border-[#DFE7E0] bg-white p-4">
+                    <div className="text-xs font-medium text-[#64736B]">{card.label}</div>
+                    <div className="mt-2 flex items-baseline justify-between">
+                      <span className="font-mono text-2xl font-bold text-[#0B302A] tabular-nums">
+                        {card.score.toFixed(1)}
+                      </span>
+                      <RiskBadge tier={card.tier} />
+                    </div>
+                    <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F2F6F1]">
+                      <div
+                        className="h-full rounded-full bg-[#245D4D]"
+                        style={{ width: `${Math.min(100, card.score)}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <ForecastChart series={latest.forecast_series} />
+            </>
+          ) : (
+            <div className="rounded-xl border border-dashed border-[#DFE7E0] bg-white p-8 text-center">
+              <p className="text-sm font-semibold text-[#0B302A]">No environmental assessment run yet.</p>
+              <p className="mt-1 text-xs text-[#64736B]">
+                Click &ldquo;Run Live Assessment&rdquo; to ingest real Open-Meteo, GloFAS flood, ERA5 baseline, and OpenStreetMap context for this property.
+              </p>
+            </div>
+          )}
         </div>
-      )}
+      ) : null}
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {tab === "assets" ? (
+        <div className="rounded-xl border border-[#DFE7E0] bg-white p-5 space-y-5">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Property Action Plan</h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="font-display text-base font-semibold text-[#0B302A]">Facility Asset Inventory</h2>
+            <p className="text-xs text-[#64736B]">
+              Track critical equipment (chillers, switchgear, generators, pumps) exposed to environmental hazards.
+            </p>
+          </div>
+          <form onSubmit={handleAddAsset} className="grid gap-2.5 sm:grid-cols-4">
+            <input
+              type="text"
+              required
+              minLength={2}
+              value={assetName}
+              onChange={(e) => setAssetName(e.target.value)}
+              placeholder="Asset name (e.g., Dock Sump Pump)"
+              className="rounded-lg border border-[#DFE7E0] px-3 py-2 text-xs sm:col-span-2"
+            />
+            <select
+              value={assetCategory}
+              onChange={(e) => setAssetCategory(e.target.value)}
+              className="rounded-lg border border-[#DFE7E0] bg-white px-3 py-2 text-xs"
+            >
+              <option value="hvac_cooling">HVAC / Cold Chain</option>
+              <option value="power_backup">Backup Power / Electrical</option>
+              <option value="drainage_pump">Drainage / Sump Pump</option>
+              <option value="inventory_storage">Inventory / Storage Rack</option>
+            </select>
+            <div className="flex gap-2">
+              <select
+                value={assetCriticality}
+                onChange={(e) => setAssetCriticality(e.target.value as typeof assetCriticality)}
+                className="flex-1 rounded-lg border border-[#DFE7E0] bg-white px-2.5 py-2 text-xs"
+              >
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+              <button
+                type="submit"
+                className="rounded-lg bg-[#0B302A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#245D4D]"
+              >
+                Add
+              </button>
+            </div>
+          </form>
+
+          {assets.length === 0 ? (
+            <p className="text-xs text-[#64736B]">No facility assets recorded for this property yet.</p>
+          ) : (
+            <div className="divide-y divide-[#DFE7E0]">
+              {assets.map((a) => (
+                <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs">
+                  <div>
+                    <div className="font-semibold text-[#0B302A]">{a.name}</div>
+                    <div className="text-[11px] text-[#64736B] capitalize">
+                      {a.category.replace(/_/g, " ")} {a.location_zone ? `· ${a.location_zone}` : ""}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <RiskBadge tier={a.criticality} />
+                    <span className="rounded border border-[#DFE7E0] bg-[#F2F6F1] px-2 py-0.5 text-[11px] capitalize text-[#16231E]">
+                      {a.status.replace(/_/g, " ")}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : null}
+
+      {tab === "findings" ? (
+        <div className="rounded-xl border border-[#DFE7E0] bg-white p-5 space-y-4">
+          <h2 className="font-display text-base font-semibold text-[#0B302A]">Assessment Findings</h2>
+          {findings.length === 0 ? (
+            <p className="text-xs text-[#64736B]">
+              No open findings recorded. Running an assessment automatically flags Elevated and High hazard indicators.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {findings.map((f) => (
+                <div key={f.id} className="rounded-lg border border-[#DFE7E0] bg-[#F2F6F1]/50 p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold text-[#0B302A]">{f.title}</span>
+                      <RiskBadge tier={f.severity} />
+                    </div>
+                    <p className="mt-1 text-xs text-[#64736B]">{f.description}</p>
+                    <p className="mt-1 text-[11px] text-[#64736B]">Source: {f.evidence_source}</p>
+                  </div>
+                  <div>
+                    {f.linked_action_id ? (
+                      <span className="text-xs font-semibold text-[#27764F]">Converted to Action</span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleConvertFinding(f.id)}
+                        className="rounded-md bg-[#0B302A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#245D4D]"
+                      >
+                        Convert to Action
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : null}
+
+      {tab === "actions" ? (
+        <div className="rounded-xl border border-[#DFE7E0] bg-white p-5 space-y-4">
+          <div>
+            <h2 className="font-display text-base font-semibold text-[#0B302A]">Property Action Plan</h2>
+            <p className="text-xs text-[#64736B]">
               Complete mitigation tasks and attach verification notes to document resilience improvements.
             </p>
           </div>
-        </div>
 
-        <form onSubmit={handleAddAction} className="flex flex-wrap gap-2">
-          <input
-            type="text"
-            value={newTitle}
-            onChange={(e) => setNewTitle(e.target.value)}
-            placeholder="Add custom resilience task..."
-            className="flex-1 min-w-[220px] rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-          <select
-            value={newPriority}
-            onChange={(e) => setNewPriority(e.target.value as "critical" | "high" | "medium" | "low")}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-          >
-            <option value="critical">Critical</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
-          <button
-            type="submit"
-            className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800"
-          >
-            <Plus className="h-4 w-4" /> Add Task
-          </button>
-        </form>
+          <form onSubmit={handleAddAction} className="flex flex-wrap gap-2">
+            <input
+              type="text"
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder="Add custom resilience task..."
+              className="flex-1 min-w-[220px] rounded-lg border border-[#DFE7E0] px-3 py-2 text-xs"
+            />
+            <select
+              value={newPriority}
+              onChange={(e) => setNewPriority(e.target.value as typeof newPriority)}
+              className="rounded-lg border border-[#DFE7E0] bg-white px-3 py-2 text-xs"
+            >
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#0B302A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#245D4D]"
+            >
+              <Plus className="h-3.5 w-3.5" /> Add Task
+            </button>
+          </form>
 
-        <div className="space-y-3">
-          {actions.map((act) => (
-            <div key={act.id} className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-sm text-slate-900">{act.title}</span>
-                    <RiskBadge tier={act.priority} />
-                    <span className="rounded bg-white px-2 py-0.5 text-[11px] font-medium capitalize text-slate-600 border border-slate-200">
-                      {act.hazard_category}
-                    </span>
+          <div className="space-y-3">
+            {actions.map((act) => (
+              <div key={act.id} className="rounded-lg border border-[#DFE7E0] bg-[#F2F6F1]/50 p-4 space-y-2">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold text-[#0B302A]">{act.title}</span>
+                      <RiskBadge tier={act.priority} />
+                      <span className="rounded border border-[#DFE7E0] bg-white px-2 py-0.5 text-[11px] font-medium capitalize text-[#64736B]">
+                        {act.hazard_category}
+                      </span>
+                    </div>
+                    {act.description ? <p className="mt-1 text-xs text-[#64736B]">{act.description}</p> : null}
+                    <div className="mt-1 font-mono text-[11px] text-[#64736B] tabular-nums">
+                      Est. cost: {act.currency_code} {act.estimated_cost_min.toFixed(0)}–{act.estimated_cost_max.toFixed(0)} · Source: {act.source_reference || "Internal"}
+                    </div>
                   </div>
-                  {act.description ? <p className="mt-1 text-xs text-slate-600">{act.description}</p> : null}
-                  <div className="mt-1 text-[11px] text-slate-500">
-                    Est. cost: {act.currency_code} {act.estimated_cost_min.toFixed(0)}&ndash;
-                    {act.estimated_cost_max.toFixed(0)} &middot; Source: {act.source_reference || "Internal"}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
                   <select
                     value={act.status}
                     onChange={(e) => handleStatusUpdate(act.id, e.target.value)}
-                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+                    className="rounded-lg border border-[#DFE7E0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#16231E]"
                   >
                     <option value="open">Open</option>
                     <option value="in_progress">In Progress</option>
@@ -314,36 +538,90 @@ export default function PropertyDetailPage() {
                     <option value="deferred">Deferred</option>
                   </select>
                 </div>
-              </div>
 
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <input
-                  type="text"
-                  value={evidenceDraft[act.id] ?? act.evidence_notes}
-                  onChange={(e) => setEvidenceDraft((prev) => ({ ...prev, [act.id]: e.target.value }))}
-                  placeholder="Document completion evidence or inspection note..."
-                  className="flex-1 min-w-[200px] rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleStatusUpdate(act.id, act.status)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" /> Save Note
-                </button>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <input
+                    type="text"
+                    value={evidenceDraft[act.id] ?? act.evidence_notes}
+                    onChange={(e) => setEvidenceDraft((prev) => ({ ...prev, [act.id]: e.target.value }))}
+                    placeholder="Document completion evidence or inspection note..."
+                    className="flex-1 min-w-[200px] rounded-lg border border-[#DFE7E0] bg-white px-2.5 py-1.5 text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleStatusUpdate(act.id, act.status)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#DFE7E0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#16231E] hover:bg-[#F2F6F1]"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#27764F]" /> Save Note
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
+      ) : null}
 
-      <AdvisorDrawer propertyId={propertyId} />
+      {tab === "maintenance" ? (
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="rounded-xl border border-[#DFE7E0] bg-white p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-base font-semibold text-[#0B302A]">Site Inspections</h2>
+              <Link href="/dashboard/inspections" className="text-xs font-semibold text-[#245D4D] hover:underline">
+                Manage all
+              </Link>
+            </div>
+            {inspections.length === 0 ? (
+              <p className="text-xs text-[#64736B]">No inspections scheduled for this property.</p>
+            ) : (
+              inspections.map((insp) => (
+                <div key={insp.id} className="rounded-lg border border-[#DFE7E0] p-3 text-xs">
+                  <div className="font-semibold capitalize text-[#0B302A]">{insp.status.replace(/_/g, " ")}</div>
+                  <p className="mt-1 text-[#64736B]">{insp.findings || "No findings logged yet."}</p>
+                </div>
+              ))
+            )}
+          </div>
 
-      {latest ? (
-        <ProvenancePanel
-          observations={latest.observations}
-          uncertaintyNotes={latest.uncertainty_notes}
-        />
+          <div className="rounded-xl border border-[#DFE7E0] bg-white p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-base font-semibold text-[#0B302A]">Preventative Maintenance</h2>
+              <Link href="/dashboard/maintenance" className="text-xs font-semibold text-[#245D4D] hover:underline">
+                Schedule task
+              </Link>
+            </div>
+            {maintenance.length === 0 ? (
+              <p className="text-xs text-[#64736B]">No recurring maintenance schedules logged.</p>
+            ) : (
+              maintenance.map((m) => (
+                <div key={m.id} className="rounded-lg border border-[#DFE7E0] p-3 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-[#0B302A]">{m.title}</span>
+                    <span className="font-mono text-[11px] uppercase text-[#245D4D]">{m.status}</span>
+                  </div>
+                  <div className="mt-1 text-[#64736B]">
+                    Due: {new Date(m.due_at).toLocaleDateString()} · Every {m.interval_days} days
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      ) : null}
+
+      {tab === "provenance" ? (
+        <div className="space-y-6">
+          <AdvisorDrawer propertyId={propertyId} />
+          {latest ? (
+            <ProvenancePanel
+              observations={latest.observations}
+              uncertaintyNotes={latest.uncertainty_notes}
+            />
+          ) : (
+            <div className="rounded-xl border border-dashed border-[#DFE7E0] bg-white p-6 text-xs text-[#64736B]">
+              Run an assessment first to inspect retrieved environmental observations and source attribution.
+            </div>
+          )}
+        </div>
       ) : null}
     </div>
   );

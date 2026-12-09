@@ -151,8 +151,8 @@ export default function InspectionsPage() {
                   <article key={inspection.id} className="flex flex-wrap items-center justify-between gap-4 p-4 sm:px-5">
                     <div className="min-w-[220px] flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Link href={`/dashboard/properties/${inspection.property_id}`} className="font-semibold text-slate-900 hover:text-emerald-800">{inspection.property_name}</Link>
-                        <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${inspection.status === "completed" ? "bg-emerald-50 text-emerald-800" : inspection.status === "cancelled" ? "bg-slate-100 text-slate-600" : "bg-amber-50 text-amber-800"}`}>{STATUS_LABELS[inspection.status]}</span>
+                        <Link href={`/dashboard/properties/${inspection.property_id}`} className="font-semibold text-[#0B302A] hover:text-[#245D4D]">{inspection.property_name}</Link>
+                        <span className={`rounded border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${inspection.status === "completed" ? "border-[#BBD8C4] bg-[#EEF6F1] text-[#1E5C3D]" : inspection.status === "cancelled" ? "border-[#DFE7E0] bg-[#F2F6F1] text-[#64736B]" : "border-[#EED39B] bg-[#FEF8EC] text-[#8A5A00]"}`}>{STATUS_LABELS[inspection.status]}</span>
                       </div>
                       <p className="mt-1 text-xs font-medium text-slate-500">{inspection.status === "completed" ? "Findings and notes" : "Check plan and notes"}</p>
                       <textarea aria-label={`Findings and notes for ${inspection.property_name}`} value={findingDrafts[inspection.id] ?? inspection.findings} onChange={(event) => setFindingDrafts((drafts) => ({ ...drafts, [inspection.id]: event.target.value }))} rows={2} maxLength={4000} className="mt-1 w-full max-w-2xl resize-y rounded-md border border-slate-200 bg-slate-50 px-2.5 py-2 text-sm leading-5 text-slate-700 focus:border-emerald-700 focus:bg-white" placeholder="Record the inspection plan or what you observed." />

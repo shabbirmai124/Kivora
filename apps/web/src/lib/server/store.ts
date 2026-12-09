@@ -2,12 +2,16 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import type {
   ActionOut,
+  AssetOut,
   AuditLogOut,
+  FindingOut,
   ForecastDayPoint,
   InspectionOut,
   LatestRiskBrief,
+  MaintenanceOut,
   MemberOut,
   ObservationOut,
+  OrganizationSettingsOut,
   PropertyOut,
   RiskAssessmentOut,
 } from "@/lib/types";
@@ -124,6 +128,98 @@ export interface InspectionRecord {
   created_at: string;
 }
 
+export interface AssetRecord {
+  id: string;
+  organization_id: string;
+  property_id: string;
+  name: string;
+  category: string;
+  criticality: AssetOut["criticality"];
+  status: AssetOut["status"];
+  location_zone: string;
+  last_serviced_at: string | null;
+  notes: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FindingRecord {
+  id: string;
+  organization_id: string;
+  property_id: string;
+  assessment_id: string | null;
+  title: string;
+  description: string;
+  hazard_category: string;
+  severity: FindingOut["severity"];
+  status: FindingOut["status"];
+  evidence_source: string;
+  linked_action_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MaintenanceRecord {
+  id: string;
+  organization_id: string;
+  property_id: string;
+  asset_id: string | null;
+  title: string;
+  interval_days: number;
+  status: MaintenanceOut["status"];
+  assigned_to_name: string;
+  due_at: string;
+  completed_at: string | null;
+  notes: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OrganizationSettingsRecord {
+  organization_id: string;
+  timezone: string;
+  measurement_system: "metric" | "imperial";
+  retention_days: number;
+  email_alerts_enabled: boolean;
+  inspection_reminder_days: number;
+  updated_at: string;
+}
+
+export interface NotificationReadRecord {
+  organization_id: string;
+  user_id: string;
+  read_ids: string[];
+}
+
+export interface ContactInquiryRecord {
+  id: string;
+  inquiry_type: "general" | "business" | "partnership" | "support";
+  full_name: string;
+  email: string;
+  organization: string;
+  subject: string;
+  message: string;
+  consent_accepted: boolean;
+  ip_address: string;
+  created_at: string;
+}
+
+export interface DemoRequestRecord {
+  id: string;
+  full_name: string;
+  work_email: string;
+  organization_name: string;
+  role_title: string;
+  organization_type: string;
+  property_count_range: string;
+  primary_use_case: string;
+  country_region: string;
+  notes: string;
+  consent_accepted: boolean;
+  ip_address: string;
+  created_at: string;
+}
+
 export interface AuditLogRecord extends AuditLogOut {
   organization_id: string | null;
 }
@@ -137,6 +233,13 @@ export interface KivoraStore {
   observations: ObservationRecord[];
   actions: ActionRecord[];
   inspections: InspectionRecord[];
+  assets: AssetRecord[];
+  findings: FindingRecord[];
+  maintenanceRecords: MaintenanceRecord[];
+  organizationSettings: OrganizationSettingsRecord[];
+  notificationReads: NotificationReadRecord[];
+  contactInquiries: ContactInquiryRecord[];
+  demoRequests: DemoRequestRecord[];
   auditLogs: AuditLogRecord[];
 }
 
@@ -156,6 +259,13 @@ function createEmptyStore(): KivoraStore {
     observations: [],
     actions: [],
     inspections: [],
+    assets: [],
+    findings: [],
+    maintenanceRecords: [],
+    organizationSettings: [],
+    notificationReads: [],
+    contactInquiries: [],
+    demoRequests: [],
     auditLogs: [],
   };
 }
@@ -254,5 +364,38 @@ export function serializeAssessment(
     ...assessment,
     observations,
     disclaimer: ASSESSMENT_DISCLAIMER,
+  };
+}
+
+export function getOrCreateOrgSettings(
+  store: KivoraStore,
+  org: OrganizationRecord
+): OrganizationSettingsOut {
+  let settings = store.organizationSettings.find((s) => s.organization_id === org.id);
+  if (!settings) {
+    settings = {
+      organization_id: org.id,
+      timezone: "UTC",
+      measurement_system: "metric",
+      retention_days: 730,
+      email_alerts_enabled: true,
+      inspection_reminder_days: 14,
+      updated_at: nowIso(),
+    };
+    store.organizationSettings.push(settings);
+    saveStore();
+  }
+  return {
+    organization_id: org.id,
+    name: org.name,
+    industry: org.industry,
+    country_code: org.country_code,
+    currency_code: org.currency_code,
+    timezone: settings.timezone,
+    measurement_system: settings.measurement_system,
+    retention_days: settings.retention_days,
+    email_alerts_enabled: settings.email_alerts_enabled,
+    inspection_reminder_days: settings.inspection_reminder_days,
+    updated_at: settings.updated_at,
   };
 }

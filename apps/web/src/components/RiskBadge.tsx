@@ -1,27 +1,29 @@
 import React from "react";
 
 const TIER_STYLES: Record<string, string> = {
-  high: "bg-red-100 text-red-800 border-red-200",
-  elevated: "bg-amber-100 text-amber-800 border-amber-200",
-  moderate: "bg-sky-100 text-sky-800 border-sky-200",
-  low: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  unassessed: "bg-slate-100 text-slate-600 border-slate-200",
-  critical: "bg-red-100 text-red-800 border-red-200",
-  medium: "bg-sky-100 text-sky-800 border-sky-200",
+  high: "bg-[#FDF2F2] text-[#9E2A2B] border-[#F3C6C6]",
+  elevated: "bg-[#FEF8EC] text-[#8A5A00] border-[#EED39B]",
+  moderate: "bg-[#EFF6FB] text-[#22567A] border-[#BFD9EB]",
+  low: "bg-[#EEF6F1] text-[#1E5C3D] border-[#BBD8C4]",
+  unassessed: "bg-[#F2F6F1] text-[#4E5C54] border-[#DFE7E0]",
+  critical: "bg-[#FDF2F2] text-[#9E2A2B] border-[#F3C6C6]",
+  medium: "bg-[#EFF6FB] text-[#22567A] border-[#BFD9EB]",
 };
 
 export function tierColorHex(tier: string): string {
   switch (tier) {
     case "high":
-      return "#dc2626";
+    case "critical":
+      return "#C64D4D";
     case "elevated":
-      return "#d97706";
+      return "#DDA94F";
     case "moderate":
-      return "#0284c7";
+    case "medium":
+      return "#3679A8";
     case "low":
-      return "#059669";
+      return "#27764F";
     default:
-      return "#64748b";
+      return "#64736B";
   }
 }
 
@@ -36,10 +38,10 @@ export function RiskBadge({
   const classes = TIER_STYLES[key] || TIER_STYLES.unassessed;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${classes}`}
+      className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] tabular-nums ${classes}`}
     >
-      {tier.replace("_", " ")}
-      {typeof score === "number" ? <span className="opacity-75">({score.toFixed(0)})</span> : null}
+      {tier.replace(/_/g, " ")}
+      {typeof score === "number" ? <span className="font-mono font-medium opacity-85">{score.toFixed(0)}</span> : null}
     </span>
   );
 }

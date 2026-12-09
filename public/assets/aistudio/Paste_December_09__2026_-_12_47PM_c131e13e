@@ -1,0 +1,2549 @@
+# **KIVORA — Professional Website Design & Development Blueprint**
+
+You're right. Kivora needs a website that looks and functions like a serious international technology company—not a student portfolio, generic AI-generated landing page or ordinary green-themed environmental website.
+
+I recommend building **two connected but distinctly designed web experiences**:
+
+[Carbon Credit Ratings, Pricing Data & Market Intelligence | Sylvera](https://images.openai.com/static-rsc-4/EV8yiBe64Pd0IyLDKBxfYBWW5wN4hlDmV7vInsUxs1Jzv7XSA0W3kTORiCB_k9syLtquERr95zisdXlwiDIzhEukYLUryhRu5fyp-7ajBYv9HOWGRUdj4VBkQndfarGHFqr3kUDD77SdG7m-KM-2AbzhwTcaV5TFQ2E-ZWC-TP4?purpose=inline)
+
+[sylvera.com](https://www.sylvera.com/?utm_source=chatgpt.com)
+
+## **1. Kivora Corporate Website**
+
+Public-facing website
+
+This is the company's international digital identity.
+
+Its job is to communicate the mission, explain the product, establish trust, attract organizations, convert visitors into customers and create partnerships.
+
+**Domain concept:** `kivora.com` — subject to availability and trademark verification.
+
+[Enertiv — Portfolio-Scale ESG Reporting & Decarbonization for CRE](https://images.openai.com/static-rsc-4/VAd1MYSgxAywuTnPYf4SMhgkQgJ_Iuei6zobWxX0XKb7cjyIsGjlyK6BkZUgegOFapVrKqSVME-2FUZ2_Cm5XM38Sn6kxZvM8qtKaTc4SqS-zP8hes38gv5vUOCKCwljvByoDkKjcUY0HbTT38qBqK239dq3ZI1X6EAqYglGKEQ?purpose=inline)
+
+[enertiv.com](https://www.enertiv.com/?utm_source=chatgpt.com)
+
+## **2. Kivora SaaS Application**
+
+Authenticated product
+
+This is where customers actually use Kivora.
+
+It includes property management, environmental intelligence, maps, assessments, actions, inspections, reports, AI assistance, teams and organizational settings.
+
+**Domain concept:** `app.kivora.com` — subject to domain availability.
+
+These should share one brand identity and design system, but they should not have the same navigation or layout.
+
+## **1. The design direction I recommend**
+
+# **KIVORA**
+
+# Changing the Future Is Our Mission.
+
+Global Climate Intelligence & Resilience Platform
+
+**Brand personality**
+
+- International and enterprise-grade.
+- Scientific and trustworthy.
+- Premium but approachable.
+- Environmentally inspired without looking like a charity website.
+- Modern and technologically sophisticated.
+- Clear, accessible and highly functional.
+
+  **Visual inspiration**
+
+Think of the product-design quality, information hierarchy and consistency found in premium enterprise SaaS products—not a direct copy of any competitor.
+
+### **Recommended visual system**
+
+**Primary brand palette**
+
+Deep Pine
+
+\#0B302A
+
+Forest
+
+\#245D4D
+
+Sage
+
+\#BBD8C4
+
+Mist
+
+\#F2F6F1
+
+Ink
+
+\#16231E
+
+White
+
+\#FFFFFF
+
+Amber
+
+\#DDA94F
+
+Alert
+
+\#C64D4D
+
+These are proposed initial design tokens. Verify foreground/background combinations against accessibility requirements before implementation.
+
+**Typography**
+
+- Main font: Geist Sans or Inter.
+- Headings: Geist Sans, with carefully controlled weight and line height.
+- Technical labels: Geist Mono.
+- Avoid using more than two font families.
+
+  **Layout**
+- Maximum main content width: approximately 1,280px.
+- 12-column desktop grid.
+- Consistent 8px spacing scale.
+- Generous section spacing.
+- Restrained borders and shadows.
+- Consistent 8–16px control radii and 12–20px card radii.
+- Clearly defined typography hierarchy.
+
+**Important design decision:** Use professional maps, product-interface demonstrations, data visualizations and real-world property imagery. Do not fill every page with generic forest pictures, giant green gradients, floating circles and decorative AI-generated graphics.
+
+## **2. The corporate website: complete page structure**
+
+The corporate website needs a proper information architecture.
+
+| Main navigation    | Pages                                                               |
+| ------------------ | ------------------------------------------------------------------- |
+| Platform           | Overview, Intelligence, RiskMap, Assessments, Actions, Reporting    |
+| Solutions          | Property Managers, Warehouses, Logistics, Businesses, Organizations |
+| Data & Methodology | Data Sources, Assessment Methodology, Geographic Coverage           |
+| Resources          | Insights, Guides, Research, Documentation                           |
+| Company            | About, Mission, Contact, Partnerships                               |
+| Account            | Sign In, Request a Demo                                             |
+
+The full sitemap should include:
+
+**KIVORA PUBLIC WEBSITE**
+
+/ — Homepage
+
+/platform — Platform overview
+
+/platform/intelligence
+
+/platform/risk-map
+
+/platform/assessments
+
+/platform/action-management
+
+/platform/reporting
+
+/solutions
+
+/solutions/property-managers
+
+/solutions/warehouses
+
+/solutions/logistics
+
+/solutions/businesses
+
+/data-and-methodology
+
+/coverage
+
+/security
+
+/resources
+
+/resources/guides/[slug]
+
+/about
+
+/contact
+
+/request-demo
+
+/privacy · /terms · /cookies
+
+/login · /register
+
+Not every route needs to launch on day one. Build the important commercial pages first, and publish additional pages when their content is ready.
+
+## **3. Homepage: exact professional layout**
+
+The homepage is the most important public-facing page. It must explain Kivora immediately and lead visitors toward a meaningful action.
+
+Here is the recommended structure.
+
+## **KIVORA**
+
+Platform
+
+Solutions
+
+Company
+
+Request a demo
+
+CLIMATE INTELLIGENCE · RESILIENCE · ACTION
+
+# **Turn environmental risk into coordinated action.**
+
+Understand environmental conditions, identify vulnerabilities and manage the actions that help protect properties, operations and communities.
+
+Explore the platform →
+
+Request a demo
+
+[Climate Risk Data for Real Estate | Physical Risk Analytics](https://images.openai.com/static-rsc-4/lJUwVIv3MR29crHuKqntdxqy9sDwnEjsb98_XZTDw5l67OzQC_BYrM34oC3gMPF2ofYO0mwTpRQ6kIs4YufxgSdXHOXTxp59iea-ZNqUIi-3xTZJwZvJ0t8K5m0i0sDTD6ExdqSbHXZiwU5XzFDq1AODlrU0Sn6ejlJbKclgUMQ?purpose=inline)
+
+[climate-x.com](https://www.climate-x.com/industries/real-estate?utm_source=chatgpt.com)
+
+Illustrative visual direction for Kivora's hero product demonstration, not an existing product screenshot.
+
+## **Environmental information is only the beginning.**
+
+Organizations need to turn information into decisions and completed work.
+
+**Understand**
+
+Explore supported environmental information.
+
+**Act**
+
+Plan, assign and manage improvements.
+
+**Measure**
+
+Document progress and verify actions.
+
+## **One connected resilience workflow.**
+
+[Trendspek | Structural Lifecycle Management System (SLMS) | Asset Inspection & Risk](https://images.openai.com/static-rsc-4/N1z-AtKCXRWUFqUvT_knDBvZhkgPEqu3FtbY2vLBDCsG-4XCTq9J66uqck2ymFuCZaZOQH_dzHYSf0L3GTvJE6qAsCMhPCYng_jffQnOBotjZN-oAZT3zmoAlWt1KNVCyuGf_yC4FxWKkw2PvyXdjAuZnh2pIEbOriQd1klE8ck?purpose=inline)
+
+[trendspek.com](https://trendspek.com/?utm_source=chatgpt.com)
+
+## **Built for organizations with real-world responsibilities.**
+
+**Property managers**
+
+Understand properties, manage inspections and organize maintenance.
+
+**Warehouses**
+
+Track vulnerabilities and organize operational preparedness.
+
+**Logistics**
+
+Manage facility and operational resilience workflows.
+
+**Businesses**
+
+Coordinate teams, actions, evidence and reporting.
+
+## **Built on transparent environmental information.**
+
+Understand where information comes from, how it is assessed and what its limitations are.
+
+[Geospatial Analyst Reviews Flood Risk Maps On Computer](https://images.openai.com/static-rsc-4/kLT7SoqS-SUO7tmwFoSUOEiXOIRHFO14ZOFsfSOp6IYVcKxzHgsGEqDQraaw_EqSew8SrG6sZV78Rz48hHHWQDTIZcJ-d3z-TZ9VCzHkfW3DcO2Q9OnpZ7pjY4eW8zQw403F9Hax3cs0BTNETgDbYfkFgtKZnhdrZiI2IA6lcw5aa_UzXOOohj4PSDHY0h7s?purpose=inline)
+
+# **The future requires action.**
+
+Build a more organized approach to environmental resilience with Kivora.
+
+Discover Kivora →
+
+**KIVORA**
+
+Changing the Future Is Our Mission.
+
+PlatformOverviewIntelligenceRiskMap
+
+CompanyAboutData methodologyContact
+
+Privacy · Terms · Security · Copyright
+
+This is a structural mockup to guide Gemini. The actual implementation should have carefully composed layouts, refined typography, real product visuals and custom responsive components.
+
+### **Homepage sections and their exact purpose**
+
+| Section               | Purpose                                           |
+| --------------------- | ------------------------------------------------- |
+| Navigation            | Make the product and important pages discoverable |
+| Hero                  | Explain the value proposition within seconds      |
+| Product demonstration | Show what the real software does                  |
+| Problem statement     | Establish why the product matters                 |
+| Workflow              | Explain the end-to-end process                    |
+| Platform modules      | Demonstrate actual functionality                  |
+| Solutions             | Help each customer segment identify its use case  |
+| Data and methodology  | Build scientific credibility                      |
+| Security and trust    | Address organizational concerns                   |
+| Resources             | Support education and organic search              |
+| Closing CTA           | Encourage a demo or registration                  |
+| Footer                | Provide navigation, legal and company information |
+
+## **4. Individual pages: what each must contain**
+
+### **A. Platform overview**
+
+Purpose: communicate the complete platform, rather than a collection of unrelated features.
+
+Required sections:
+
+- Platform introduction.
+- Product architecture.
+- Environmental data layer.
+- Assessment and vulnerability layer.
+- AI assistance.
+- Action-management workflow.
+- Inspection and evidence.
+- Reporting and analytics.
+- Integration capabilities.
+- Product demonstration.
+- FAQ.
+- Request-demo CTA.
+
+### **B. Intelligence page**
+
+Include:
+
+- Supported data categories.
+- Data-provider integrations.
+- Historical information.
+- Location-based views.
+- Data freshness.
+- Provenance.
+- Geographic resolution.
+- Uncertainty and limitations.
+- Illustrative dashboard.
+- Link to methodology.
+
+### **C. RiskMap page**
+
+Include:
+
+- Interactive map demonstration.
+- Layer selector.
+- Search by location.
+- Hazard information categories.
+- Geographic coverage.
+- Source attribution.
+- Map legend.
+- Data timestamp.
+- Explanation of historical versus forecast information.
+- Known limitations.
+
+Do not place a fake global risk map on the website and imply that it is live.
+
+### **D. Assessment page**
+
+Include:
+
+- Hazard, exposure, vulnerability and consequence concepts.
+- Property assessment workflow.
+- Structured findings.
+- Evidence attachments.
+- Review and approval.
+- Explainable assessment methodology.
+- Sample report with clearly identified illustrative information.
+
+### **E. Action-management page**
+
+Include:
+
+- Finding-to-action workflow.
+- Team assignments.
+- Priorities.
+- Deadlines.
+- Approval.
+- Inspections.
+- Maintenance.
+- Completion evidence.
+- Progress reporting.
+
+### **F. Data and Methodology page**
+
+This is especially important for a climate intelligence company.
+
+Include:
+
+- Data-provider directory.
+- Source descriptions.
+- Environmental variables.
+- Geographic coverage.
+- Temporal coverage.
+- Data update frequency.
+- Resolution and units.
+- Licensing and attribution.
+- Model and calculation methodology.
+- Uncertainty.
+- Validation.
+- Version history.
+
+### **G. Security and Trust page**
+
+Include only controls that are actually implemented.
+
+Organize it into:
+
+- Authentication.
+- Organizational data isolation.
+- Encryption.
+- Secure document handling.
+- Access control.
+- Audit trails.
+- Backups and recovery.
+- Data retention.
+- Privacy.
+- Vulnerability management.
+- Contact for security issues.
+
+Do not claim SOC 2, ISO 27001 certification or other compliance achievements unless independently established.
+
+### **H. Solution pages**
+
+Create dedicated pages for each audience instead of putting all customers on one generic page.
+
+For example, the warehouse page should talk about inventory exposure, equipment, building inspections, drainage records, preparedness tasks and operational continuity.
+
+The property-manager page should focus on multi-property portfolios, inspection scheduling, overdue actions, building records, maintenance and reporting.
+
+### **I. Resource centre**
+
+Build a professional resource section:
+
+- Environmental resilience guides.
+- Property preparedness guides.
+- Technical articles.
+- Data methodology explanations.
+- Research publications.
+- Product release notes.
+- Case studies after genuine customers consent to publication.
+
+Do not produce hundreds of shallow AI-generated SEO articles.
+
+### **J. Request a demo**
+
+Create a professional lead-capture experience.
+
+Fields:
+
+- Full name.
+- Work email.
+- Organization.
+- Job title.
+- Country.
+- Organization type.
+- Number of properties.
+- Primary challenge.
+- Optional message.
+
+On submission:
+
+- Validate fields.
+- Explain how the data will be used.
+- Apply appropriate consent.
+- Submit securely to the backend.
+- Store the enquiry.
+- Notify the designated company administrator.
+- Show a meaningful confirmation.
+- Handle submission failures.
+
+Do not use a decorative form that silently discards enquiries.
+
+## **5. The SaaS application requires a separate enterprise design system**
+
+The public website should sell the product. The application should help people perform complex operational work.
+
+**KIVORA**
+
+Workspace
+
+**OVERVIEW**
+
+Dashboard
+
+Portfolio
+
+RiskMap
+
+**OPERATIONS**
+
+Assessments
+
+Findings
+
+Actions
+
+Inspections
+
+Maintenance
+
+**MANAGEMENT**
+
+Reports
+
+Team
+
+Settings
+
+ORGANIZATION OVERVIEW
+
+## **Good morning**
+
+Your operational resilience overview.
+
+Properties
+
+# **—**
+
+Open actions
+
+# **—**
+
+Inspections
+
+# **—**
+
+Assessments
+
+# **—**
+
+**Portfolio overview**
+
+[Opportunity to create more homes in cities: upward extension](https://images.openai.com/static-rsc-4/39AwzR6K0Qiq6Utky656tnDoSvXRCzQp73z5klNkpaLewyOfsZJyQO6an6PzCeDqvLhiiFi4om6h8bRsnRGm7bxWCutvODbGaDGQRWbaiW9etWgeqZa7aTOq9oxcnEkdPYZHCDEYB7Q-toYOSJ2qx3aiL9IqFhpP3MSv6o61rYE?purpose=inline)
+
+**Priority actions**
+
+Review overdue assessments and upcoming inspections.
+
+Structural preview of the authenticated product. Actual metrics must come from the customer's database.
+
+### **Dashboard design requirements**
+
+- Fixed or collapsible sidebar on larger screens.
+- Responsive navigation on mobile.
+- Organization switcher.
+- Global search.
+- Notification centre.
+- User profile menu.
+- Breadcrumb navigation.
+- Page-specific action toolbar.
+- Consistent data tables.
+- Filter drawers.
+- Saved filters where useful.
+- Detail drawers or pages for individual records.
+- Clear pagination.
+- Empty states with relevant next steps.
+- Contextual help.
+
+### **Critical screen interactions**
+
+**Properties:** Search, filter, create, edit, archive, open detail view.
+
+**Assessments:** Create draft, add evidence, save, submit for review, approve or return for revision.
+
+**Actions:** Create, assign, prioritize, set deadline, update, attach evidence and verify completion.
+
+**Inspections:** Schedule, start, answer questions, upload photographs, save draft, submit and review.
+
+**Reports:** Select period, property and report type, preview, generate and download.
+
+**Team:** Invite, change allowed roles, revoke access and view membership status.
+
+### **Forms should be designed professionally**
+
+For complex assessments, use multi-step forms with:
+
+- Progress indication.
+- Clear section titles.
+- Contextual help.
+- Required-field indicators.
+- Inline validation.
+- Save draft.
+- Back and continue navigation.
+- Confirmation before final submission.
+- Error recovery.
+
+Never use a massive single-page form for every property detail or inspection.
+
+# **6. The exact website design and implementation instructions for Gemini**
+
+The following is an additional professional website specification. Give it to Gemini **alongside the previous Kivora master engineering specification**.
+
+It expands the website requirements and does not replace the approved TypeScript, Python, Next.js and FastAPI architecture.
+
+# KIVORA — PROFESSIONAL CORPORATE WEBSITE AND ENTERPRISE SAAS UI/UX MASTER SPECIFICATION
+
+DOCUMENT TYPE: Professional Web Design, Brand Experience, UX Architecture and Frontend Implementation Specification.
+
+PROJECT: KIVORA.
+
+SLOGAN: Changing the Future Is Our Mission.
+
+PRODUCT: Global Climate Intelligence and Resilience Management Platform.
+
+PRIMARY USERS:
+
+- International business owners.
+- Commercial property managers.
+- Warehouse and logistics operators.
+- Organizational decision-makers.
+- Environmental and resilience professionals.
+- NGO and institutional users.
+- Individuals exploring the platform.
+
+PRIMARY OBJECTIVES:
+
+1. Establish a credible international technology-company identity.
+2. Clearly explain Kivora's value proposition.
+3. Demonstrate the software's actual capabilities.
+4. Convert relevant organizations into qualified sales opportunities.
+5. Build customer confidence through transparency.
+6. Provide an excellent experience across desktop, tablet and mobile.
+7. Create a consistent professional environment inside the SaaS application.
+8. Support future international expansion.
+
+IMPORTANT:\
+Do not build a simple landing page and consider the task finished.
+
+Create a complete, professional corporate website and a separate authenticated SaaS application experience.
+
+BRAND:
+
+KIVORA
+
+SLOGAN:
+
+Changing the Future Is Our Mission.
+
+BRAND DESCRIPTION:
+
+Kivora is a technology company developing environmental intelligence and resilience-management software that helps organizations understand environmental conditions, manage vulnerabilities and coordinate measurable improvement actions.
+
+BRAND PERSONALITY:
+
+- Professional.
+- Scientific.
+- Trustworthy.
+- International.
+- Human-centred.
+- Innovative.
+- Responsible.
+- Accessible.
+- Long-term oriented.
+
+VISUAL DIRECTION:
+
+Create a sophisticated enterprise technology identity inspired by high-quality B2B SaaS product design, modern scientific platforms and premium technology-company websites.
+
+Do not copy another company's website, layout, logo or proprietary assets.
+
+Avoid:
+
+- Generic template designs.
+- Cheap-looking gradients.
+- Excessive rounded cards.
+- Excessive animations.
+- Random icons.
+- Overloaded dashboards.
+- Decorative charts without purpose.
+- Giant meaningless statistics.
+- Generic AI-generated landscape imagery throughout every section.
+- Repeated identical feature cards.
+- Overly large navigation bars.
+- Small unreadable text.
+- Excessively decorative typography.
+- Fake customer testimonials.
+- Fake certifications.
+- Fake trust badges.
+- Fake environmental impact statistics.
+
+Create a unique identity for Kivora.
+
+DESIGN LANGUAGE:
+
+Use a combination of:
+
+- Editorial typography.
+- Strong content hierarchy.
+- Sophisticated whitespace.
+- Structured data visualization.
+- High-quality geospatial illustrations.
+- Carefully composed product demonstrations.
+- Subtle interaction states.
+- Restrained environmental colors.
+- Strong visual alignment.
+- Consistent component design.
+
+The website should look credible when presented to international enterprise customers, technology investors and potential business partners.
+
+Use the following initial design-token system.
+
+BRAND COLORS:
+
+Deep Pine:\
+\#0B302A
+
+Forest:\
+\#245D4D
+
+Sage:\
+\#BBD8C4
+
+Mist:\
+\#F2F6F1
+
+Dark Ink:\
+\#16231E
+
+Secondary Text:\
+\#64736B
+
+White:\
+\#FFFFFF
+
+Border:\
+\#DFE7E0
+
+Information Blue:\
+\#3679A8
+
+Caution Amber:\
+\#DDA94F
+
+Error Red:\
+\#C64D4D
+
+Success Green:\
+\#27764F
+
+Use color tokens consistently.
+
+Do not use green as the only way to communicate success, warning or risk.
+
+Use both labels and visual indicators.
+
+Test actual foreground/background combinations for contrast.
+
+TYPOGRAPHY:
+
+Primary:\
+Geist Sans or Inter.
+
+Technical:\
+Geist Mono.
+
+Use a clear typography scale.
+
+Suggested desktop scale:
+
+Display:\
+56–72px.
+
+H1:\
+46–60px.
+
+H2:\
+36–44px.
+
+H3:\
+26–32px.
+
+H4:\
+20–24px.
+
+Body large:\
+18px.
+
+Body:\
+16px.
+
+Supporting text:\
+14px.
+
+Small metadata:\
+12px, only when genuinely appropriate.
+
+Maintain comfortable line heights.
+
+Avoid long paragraphs with excessively wide line lengths.
+
+Use a restricted number of font weights.
+
+LAYOUT:
+
+Maximum desktop content width:\
+Approximately 1280px.
+
+Desktop:\
+12-column grid.
+
+Tablet:\
+Adapted 8-column layout.
+
+Mobile:\
+4-column responsive layout.
+
+Spacing:\
+Use a consistent 8px-based spacing system.
+
+Use clear section separation.
+
+Avoid layouts that look cramped or inconsistently aligned.
+
+BORDER RADII:
+
+Buttons:\
+8–12px.
+
+Inputs:\
+8–10px.
+
+Cards:\
+12–16px.
+
+Large feature surfaces:\
+16–20px.
+
+Avoid making every visual element extremely rounded.
+
+SHADOWS:
+
+Use restrained shadows.
+
+Use borders and background differentiation before adding shadows.
+
+MOTION:
+
+Prefer subtle motion.
+
+Use transitions for:
+
+- Navigation.
+- Dropdown menus.
+- Buttons.
+- Tabs.
+- Dialogs.
+- Loading states.
+- Map controls.
+
+Honor prefers-reduced-motion.
+
+Do not autoplay distracting visual animations.
+
+Create two separate user experiences under the same brand.
+
+EXPERIENCE A:\
+PUBLIC CORPORATE WEBSITE.
+
+Its purpose is communication, discovery, trust and conversion.
+
+EXPERIENCE B:\
+AUTHENTICATED SAAS APPLICATION.
+
+Its purpose is complex organizational work and operational management.
+
+Do not combine their navigation systems.
+
+Do not make the public website look like an authenticated dashboard.
+
+Do not make the SaaS application look like a marketing landing page.
+
+PUBLIC WEBSITE NAVIGATION:
+
+Platform:
+
+- Platform Overview.
+- Intelligence.
+- RiskMap.
+- Assessments.
+- Action Management.
+- Reporting.
+
+Solutions:
+
+- Property Managers.
+- Warehouses.
+- Logistics.
+- Businesses.
+- Organizations.
+
+Data:
+
+- Data Sources.
+- Methodology.
+- Geographic Coverage.
+
+Resources:
+
+- Resource Centre.
+- Guides.
+- Insights.
+- Research.
+- Documentation.
+
+Company:
+
+- About.
+- Mission.
+- Contact.
+- Partnerships.
+
+Actions:
+
+- Sign In.
+- Request a Demo.
+
+Use a responsive navigation system with accessible dropdown menus or carefully implemented mega menus.
+
+On desktop, use a balanced horizontal header.
+
+On mobile, use a proper navigation drawer with accessible open, close and focus behavior.
+
+Do not overload the header.
+
+IMPLEMENT THESE ROUTES:
+
+HOME:\
+/
+
+PLATFORM:\
+/platform\
+/platform/intelligence\
+/platform/risk-map\
+/platform/assessments\
+/platform/action-management\
+/platform/inspections\
+/platform/reporting
+
+SOLUTIONS:\
+/solutions\
+/solutions/property-managers\
+/solutions/warehouses\
+/solutions/logistics\
+/solutions/businesses\
+/solutions/organizations
+
+DATA AND METHODOLOGY:\
+/data-and-methodology\
+/data-and-methodology/data-sources\
+/data-and-methodology/assessment-methodology\
+/data-and-methodology/geographic-coverage
+
+TRUST:\
+/security\
+/privacy\
+/terms\
+/cookies
+
+RESOURCES:\
+/resources\
+/resources/guides\
+/resources/guides/[slug]\
+/resources/insights\
+/resources/insights/[slug]\
+/resources/research\
+/resources/research/[slug]\
+/documentation
+
+COMPANY:\
+/about\
+/mission\
+/contact\
+/partners
+
+CONVERSION:\
+/request-demo
+
+AUTHENTICATION ENTRY:\
+/login\
+/register
+
+NOT-FOUND:\
+/not-found
+
+Only publish routes containing useful and accurate content.
+
+Do not create empty placeholder pages solely to populate a menu.
+
+Make unpublished routes unavailable to the production navigation.
+
+Homepage must have a professional, conversion-oriented content architecture.
+
+SECTION 1: HEADER
+
+Requirements:
+
+- Kivora wordmark.
+- Navigation.
+- Platform dropdown.
+- Solutions dropdown.
+- Data navigation.
+- Resources navigation.
+- Company navigation.
+- Sign In.
+- Request a Demo CTA.
+- Sticky behavior when appropriate.
+- Keyboard accessible navigation.
+- Mobile drawer.
+
+The header should be clean, restrained and high quality.
+
+SECTION 2: HERO
+
+PRIMARY HEADLINE:
+
+Turn environmental risk into coordinated action.
+
+SUPPORTING COPY:
+
+Kivora helps organizations understand environmental conditions, identify property vulnerabilities and coordinate the actions that strengthen operational resilience.
+
+PRIMARY CTA:
+
+Explore the Platform.
+
+SECONDARY CTA:
+
+Request a Demo.
+
+HERO VISUAL:
+
+Create a sophisticated, custom product demonstration composition.
+
+Use a realistic interface mockup incorporating:
+
+- Environmental intelligence panel.
+- Property profile.
+- Geographic map.
+- Assessment summary.
+- Action progress.
+- Source information.
+
+Do not display fake live data.
+
+Clearly identify demonstration values as illustrative.
+
+The hero should balance marketing text and product visual.
+
+Never make the hero entirely dependent on a large decorative nature photograph.
+
+SECTION 3: PROBLEM AND CONTEXT
+
+HEADING:
+
+Environmental information is only the beginning.
+
+Explain the organizational problem:
+
+Organizations need to translate environmental information into decisions, assignments, maintenance, preparedness and evidence-backed reporting.
+
+Show three or four meaningful challenges:
+
+- Fragmented property information.
+- Disconnected inspection processes.
+- Unstructured action tracking.
+- Difficult-to-demonstrate improvements.
+
+Do not exaggerate the problems or make unsupported claims.
+
+SECTION 4: KIVORA WORKFLOW
+
+HEADING:
+
+One connected resilience workflow.
+
+Illustrate:
+
+1. Understand.
+2. Assess.
+3. Prioritize.
+4. Act.
+5. Verify.
+6. Improve.
+
+Use a professional workflow diagram.
+
+Show how each stage connects.
+
+SECTION 5: PLATFORM OVERVIEW
+
+Present actual product modules:
+
+- Intelligence.
+- RiskMap.
+- Assessments.
+- Action Management.
+- Inspections.
+- AI Advisor.
+- Reporting.
+
+Each module must have:
+
+- A distinct title.
+- A specific customer benefit.
+- A concise description.
+- A visual explanation.
+- A route to its detailed page.
+
+Do not repeat the same card layout excessively.
+
+Use a mixture of split layouts, visual compositions and structured content blocks.
+
+SECTION 6: PRODUCT DEMONSTRATION
+
+Provide a product preview.
+
+Display actual implemented interface screenshots or an intentionally designed, clearly labelled prototype.
+
+Potential demonstration:
+
+- Property profile.
+- Assessment findings.
+- Assigned action.
+- Inspection evidence.
+- Report output.
+
+Do not create fake platform results.
+
+Provide useful captions explaining what the user is viewing.
+
+SECTION 7: CUSTOMER SOLUTIONS
+
+Display separate solution paths:
+
+Property management.\
+Warehouses.\
+Logistics.\
+Businesses.\
+Organizations.
+
+Each must lead to a dedicated solution page.
+
+SECTION 8: DATA AND METHODOLOGY
+
+Explain:
+
+- Supported data sources.
+- Geographic information.
+- Environmental observations.
+- Historical information.
+- Forecast information, where supported.
+- Data freshness.
+- Data provenance.
+- Uncertainty.
+- Assessment methodology.
+
+Provide a route to the data and methodology centre.
+
+SECTION 9: TRUST AND SECURITY
+
+Explain only implemented or documented security practices.
+
+Potential topics:
+
+- Authentication.
+- Organization-level permissions.
+- Private document handling.
+- Data protection.
+- Auditability.
+- Operational reliability.
+- Privacy controls.
+
+Never claim certifications that Kivora does not possess.
+
+SECTION 10: RESOURCES
+
+Show useful, real resources.
+
+Provide:
+
+- Technical guides.
+- Environmental preparedness guides.
+- Methodology articles.
+- Product documentation.
+- Research summaries.
+
+Do not fill the page with automatically generated low-quality articles.
+
+SECTION 11: FINAL CTA
+
+HEADING:
+
+The future requires informed action.
+
+COPY:
+
+Explore a more organized approach to environmental resilience with Kivora.
+
+CTA:\
+Request a Demo.
+
+SECTION 12: FOOTER
+
+Include:
+
+- Kivora wordmark.
+- Mission statement.
+- Platform navigation.
+- Solutions navigation.
+- Resources.
+- Company.
+- Security.
+- Privacy.
+- Terms.
+- Contact.
+- Social channels only when official accounts exist.
+- Copyright year generated dynamically.
+
+PLATFORM OVERVIEW:
+
+Explain the connected platform and its architecture.
+
+INTELLIGENCE PAGE:
+
+Show environmental data categories, sources, coverage and quality information.
+
+RISKMAP PAGE:
+
+Show the map experience, geographic layers, legends, supported coverage and data timestamps.
+
+ASSESSMENT PAGE:
+
+Explain hazard, exposure, vulnerability, consequences, findings and evidence.
+
+ACTION-MANAGEMENT PAGE:
+
+Demonstrate assigning responsibilities, deadlines, approvals and completion verification.
+
+INSPECTION PAGE:
+
+Explain digital inspections, observations, questions, photographs and inspection history.
+
+REPORTING PAGE:
+
+Show example reports, supported formats, report metadata and export workflows.
+
+PROPERTY MANAGER PAGE:
+
+Focus on multi-property operations, building information, inspections, maintenance and evidence.
+
+WAREHOUSE PAGE:
+
+Focus on inventory exposure, facilities, equipment, preparedness and operational continuity.
+
+LOGISTICS PAGE:
+
+Focus on facility dependencies, operational planning and coordinated work.
+
+BUSINESS PAGE:
+
+Focus on business continuity and internal organization.
+
+DATA SOURCES PAGE:
+
+List actual providers, source descriptions, licence information, attribution and update schedules.
+
+METHODOLOGY PAGE:
+
+Explain assessment methodology, limitations, evidence types and uncertainty.
+
+COVERAGE PAGE:
+
+Use a factual geographic coverage directory.
+
+Do not imply global data coverage just because users can register locations globally.
+
+SECURITY PAGE:
+
+Document architecture and controls truthfully.
+
+ABOUT PAGE:
+
+Explain the company's mission, vision and responsible technology philosophy.
+
+Do not invent founders, employees, offices or investors.
+
+CONTACT PAGE:
+
+Provide a working contact workflow.
+
+REQUEST DEMO PAGE:
+
+Build a professional lead-generation form that submits to a real backend endpoint.
+
+Build a separate application design system.
+
+APPLICATION STRUCTURE:
+
+Desktop sidebar:
+
+- Organization selector.
+- Dashboard.
+- Properties.
+- Assets.
+- RiskMap.
+- Assessments.
+- Findings.
+- Actions.
+- Inspections.
+- Maintenance.
+- Reports.
+- Team.
+- Settings.
+
+Topbar:
+
+- Breadcrumbs.
+- Search.
+- Notification centre.
+- Help.
+- User menu.
+- Primary contextual action.
+
+DASHBOARD:
+
+Display actual organization data:
+
+- Registered properties.
+- Registered assets.
+- Active assessments.
+- Open findings.
+- High-priority findings.
+- Open actions.
+- Overdue tasks.
+- Upcoming inspections.
+- Completed actions.
+- Recent activities.
+
+Include appropriate date and property filters.
+
+PROPERTIES:
+
+- Search.
+- Filters.
+- Sort.
+- Pagination.
+- Table and appropriate visual views.
+- New property action.
+- Property detail pages.
+
+PROPERTY DETAIL:
+
+Tabs:
+
+- Overview.
+- Buildings.
+- Assets.
+- Environmental information.
+- Assessments.
+- Findings.
+- Actions.
+- Inspections.
+- Maintenance.
+- Documents.
+- Activity.
+
+ASSESSMENTS:
+
+- Assessment list.
+- Assessment creation.
+- Multi-step form.
+- Evidence.
+- Findings.
+- Review status.
+- Approval.
+- History.
+
+ACTIONS:
+
+- Action list.
+- Kanban only where operationally useful.
+- Assignment.
+- Priority.
+- Deadline.
+- Status.
+- Completion notes.
+- Evidence.
+- Review.
+
+INSPECTIONS:
+
+- Inspection schedule.
+- Assigned inspector.
+- Digital form.
+- Photographic evidence.
+- Review.
+- Approval.
+- History.
+
+REPORTS:
+
+- Report type.
+- Date period.
+- Property selector.
+- Preview.
+- Export.
+- Download history.
+
+TEAM:
+
+- Member list.
+- Invitations.
+- Roles.
+- Access status.
+- Revocation.
+
+SETTINGS:
+
+- Organization profile.
+- User preferences.
+- Measurement preferences.
+- Timezone.
+- Notification settings.
+- Security settings.
+- Subscription settings when implemented.
+
+All data must come from the backend.
+
+Never use hardcoded demonstration statistics in production.
+
+Design meaningful, fully functional interactions.
+
+NAVIGATION:
+
+- Accessible dropdown menus.
+- Active navigation state.
+- Responsive mobile menu.
+- Escape-key handling.
+- Click-outside handling where suitable.
+
+SEARCH:
+
+- Search properties.
+- Search assessments.
+- Search tasks.
+- Search reports.
+- Clear search state.
+- Display relevant result context.
+- Respect user permissions.
+
+TABLES:
+
+- Sorting.
+- Filtering.
+- Pagination.
+- Empty states.
+- Loading states.
+- Row action menus.
+- Clear selection behavior.
+- Responsive alternatives.
+
+FORMS:
+
+- Clear field labels.
+- Helpful descriptions.
+- Required-field indicators.
+- Inline validation.
+- Error summaries.
+- Save drafts where relevant.
+- Confirmation before destructive operations.
+- Meaningful success and failure feedback.
+
+DIALOGS:
+
+- Keyboard accessible.
+- Focus managed.
+- Correct focus restoration.
+- Clear labels.
+- Escape behavior where appropriate.
+
+BUTTONS:
+
+Every button must perform a genuine advertised operation.
+
+Never make a decorative button appear functional.
+
+MAPS:
+
+- Zoom.
+- Pan.
+- Legend.
+- Layer visibility.
+- Selected feature.
+- Feature detail panel.
+- Attribution.
+- Loading and failure state.
+- Keyboard-accessible alternatives to important map information.
+
+CHARTS:
+
+- Clear labels.
+- Meaningful axes.
+- Units.
+- Useful tooltips.
+- Appropriate empty states.
+- Text or table alternatives for relevant information.
+
+The website must work properly at:
+
+- 320px mobile.
+- 375px mobile.
+- 390px mobile.
+- 430px mobile.
+- 768px tablet.
+- 1024px tablet and small laptop.
+- 1280px desktop.
+- 1440px desktop.
+- 1920px wide desktop.
+
+Do not simply scale down desktop layouts.
+
+Redesign navigation and component composition at different breakpoints.
+
+MOBILE REQUIREMENTS:
+
+- Accessible menu drawer.
+- Properly wrapped headings.
+- No horizontal overflow.
+- Comfortable touch targets.
+- Correctly stacked feature compositions.
+- Responsive tables.
+- Responsive maps.
+- Readable charts.
+- Appropriate button widths.
+- Proper form inputs.
+- Good mobile loading behavior.
+
+TABLET REQUIREMENTS:
+
+- Optimized grid.
+- Adapted navigation.
+- Appropriate image sizing.
+- Useful two-column compositions.
+
+DESKTOP REQUIREMENTS:
+
+- Consistent maximum content width.
+- Balanced grids.
+- Controlled paragraph widths.
+- Strong visual alignment.
+- Proper whitespace.
+
+Do not allow text to stretch across the entire screen on very wide monitors.
+
+Target WCAG 2.2 Level AA for the public website and application.
+
+Requirements:
+
+- Semantic headings.
+- Correct document landmarks.
+- Keyboard navigation.
+- Visible focus indicators.
+- Form labels.
+- Accessible buttons.
+- Meaningful alt text.
+- Sufficient text contrast.
+- No color-only status communication.
+- Accessible dropdowns.
+- Dialog focus management.
+- Keyboard-accessible tabs.
+- Screen-reader-friendly status announcements.
+- Reduced-motion support.
+- Appropriate error identification.
+- Accessible data table headings.
+- Accessible chart alternatives.
+
+Do not claim full WCAG conformance without actual evaluation.
+
+Test key workflows with keyboard navigation and automated accessibility tools.
+
+The public corporate website must have a complete SEO foundation.
+
+Implement:
+
+- Page-specific title.
+- Page-specific meta description.
+- Canonical URL.
+- Open Graph metadata.
+- Social-sharing image.
+- Semantic heading structure.
+- Descriptive internal links.
+- XML sitemap.
+- robots.txt.
+- Search-friendly URLs.
+- Image alt text.
+- Structured data only where accurate.
+- Breadcrumbs for suitable pages.
+- Correct HTTP status codes.
+- Proper not-found handling.
+- Redirect management.
+
+NEXT.JS:
+
+Use the official Metadata API.
+
+Create:
+
+src/app/robots.ts
+
+src/app/sitemap.ts
+
+Use the appropriate metadata configuration in layouts and pages.
+
+Potential structured data:
+
+- Organization.
+- WebSite.
+- SoftwareApplication, where appropriate.
+- BreadcrumbList.
+
+Do not invent:
+
+- Ratings.
+- Reviews.
+- Awards.
+- Customers.
+- Certifications.
+- Product capabilities.
+
+Marketing pages must be indexable when published.
+
+Authenticated pages must not be exposed to search indexing.
+
+Make metadata and canonical URLs environment-aware.
+
+Do not accidentally publish staging URLs to production search results.
+
+RESOURCE CENTRE:
+
+Use Markdown or MDX content where appropriate.
+
+Each article needs:
+
+- A real author or editorial attribution.
+- Publication date.
+- Updated date when revised.
+- Useful title.
+- Clear summary.
+- Relevant references.
+- Proper categories.
+- Related content where useful.
+
+Do not generate fake author biographies or fake expert endorsements.
+
+Performance is a product requirement.
+
+Target Google's Core Web Vitals:
+
+LCP:\
+2.5 seconds or less.
+
+INP:\
+Below 200 milliseconds.
+
+CLS:\
+Below 0.1.
+
+Aim to meet these thresholds at the 75th percentile for real users, not only in an ideal local development test.
+
+Implementation requirements:
+
+- Use Next.js server components by default.
+- Use client components only where interactivity is needed.
+- Use next/image.
+- Use next/font.
+- Optimize large images.
+- Use WebP or AVIF where appropriate.
+- Lazy-load non-critical imagery.
+- Avoid loading heavy maps before needed.
+- Avoid oversized JavaScript bundles.
+- Avoid unnecessary dependencies.
+- Avoid expensive frontend rendering.
+- Use efficient data fetching.
+- Avoid layout shifts.
+- Cache safe public content appropriately.
+- Optimize fonts and critical resources.
+
+Measure actual performance.
+
+Do not invent Lighthouse scores.
+
+Create a consistent brand asset system.
+
+Required assets:
+
+- Primary wordmark.
+- Compact wordmark.
+- Light-background logo.
+- Dark-background logo.
+- Favicon.
+- Browser icon.
+- Social-sharing image.
+- Product screenshot set.
+- Map illustration.
+- Workflow diagram.
+- Product feature graphics.
+- Empty-state illustrations where necessary.
+
+Logo design direction:
+
+Create an original, simple and recognizable Kivora wordmark.
+
+Potential conceptual direction:\
+A natural, forward-moving mark that communicates progress, resilience and connection.
+
+Do not use a generic leaf as the entire identity.
+
+Do not copy existing company logos.
+
+Do not invent certification badges or customer partner logos.
+
+Create assets in scalable SVG where appropriate and preserve raster alternatives where necessary.
+
+All public-facing product claims must be truthful.
+
+Do not make claims such as:
+
+- Most accurate climate intelligence.
+- Guaranteed disaster prevention.
+- Worldwide real-time environmental coverage.
+- Millions of users.
+- Thousands of protected properties.
+- Certified security.
+- Scientifically validated prediction.
+- Guaranteed financial savings.
+
+Unless those claims have independently verifiable support.
+
+Use clear language describing:
+
+- Actual available features.
+- Supported geographic coverage.
+- Data sources.
+- Data limitations.
+- AI limitations.
+- Security controls that exist.
+
+Use demonstration data only when clearly labelled.
+
+If the product is in beta, communicate that accurately.
+
+Use the existing approved stack:
+
+- Next.js App Router.
+- TypeScript.
+- React.
+- Tailwind CSS.
+- shadcn/ui where useful.
+- Lucide.
+- React Hook Form.
+- Zod.
+- MapLibre where maps are necessary.
+- Apache ECharts where charts are necessary.
+- FastAPI for the main application backend.
+
+Do not introduce a second backend framework.
+
+Do not use a separate frontend framework for the marketing website.
+
+Use shared brand tokens, typography and common components.
+
+Keep public and authenticated navigation systems separate.
+
+PUBLIC MARKETING PAGES:
+
+Prefer statically generated or server-rendered pages where appropriate.
+
+Use React client components only for actual interactions.
+
+AUTHENTICATED APPLICATION:
+
+Use protected application routes, server-side authentication checks and backend authorization.
+
+The frontend is not an authorization boundary.
+
+Create the marketing website within the existing:
+
+apps/web/
+
+Do not create an unrelated duplicate frontend project.
+
+Use this proposed structure.
+
+apps/web/src/app/
+
+MARKETING GROUP:
+
+src/app/(marketing)/layout.tsx
+
+Purpose:\
+Public website global layout.
+
+src/app/(marketing)/page.tsx
+
+Purpose:\
+Homepage.
+
+src/app/(marketing)/platform/page.tsx
+
+Purpose:\
+Platform overview.
+
+src/app/(marketing)/platform/intelligence/page.tsx
+
+Purpose:\
+Intelligence page.
+
+src/app/(marketing)/platform/risk-map/page.tsx
+
+Purpose:\
+RiskMap page.
+
+src/app/(marketing)/platform/assessments/page.tsx
+
+Purpose:\
+Assessments page.
+
+src/app/(marketing)/platform/action-management/page.tsx
+
+Purpose:\
+Action management page.
+
+src/app/(marketing)/platform/inspections/page.tsx
+
+Purpose:\
+Inspection page.
+
+src/app/(marketing)/platform/reporting/page.tsx
+
+Purpose:\
+Reporting page.
+
+src/app/(marketing)/solutions/page.tsx
+
+Purpose:\
+Solutions overview.
+
+src/app/(marketing)/solutions/property-managers/page.tsx
+
+Purpose:\
+Property manager solution.
+
+src/app/(marketing)/solutions/warehouses/page.tsx
+
+Purpose:\
+Warehouse solution.
+
+src/app/(marketing)/solutions/logistics/page.tsx
+
+Purpose:\
+Logistics solution.
+
+src/app/(marketing)/solutions/businesses/page.tsx
+
+Purpose:\
+Business solution.
+
+src/app/(marketing)/solutions/organizations/page.tsx
+
+Purpose:\
+Organization solution.
+
+src/app/(marketing)/data-and-methodology/page.tsx
+
+Purpose:\
+Data and methodology overview.
+
+src/app/(marketing)/data-and-methodology/data-sources/page.tsx
+
+Purpose:\
+Data-source documentation.
+
+src/app/(marketing)/data-and-methodology/assessment-methodology/page.tsx
+
+Purpose:\
+Assessment methodology.
+
+src/app/(marketing)/data-and-methodology/geographic-coverage/page.tsx
+
+Purpose:\
+Coverage directory.
+
+src/app/(marketing)/security/page.tsx
+
+Purpose:\
+Security overview.
+
+src/app/(marketing)/resources/page.tsx
+
+Purpose:\
+Resource centre.
+
+src/app/(marketing)/resources/guides/page.tsx
+
+Purpose:\
+Guide listing.
+
+src/app/(marketing)/resources/guides/[slug]/page.tsx
+
+Purpose:\
+Individual guide.
+
+src/app/(marketing)/resources/insights/page.tsx
+
+Purpose:\
+Insights listing.
+
+src/app/(marketing)/resources/insights/[slug]/page.tsx
+
+Purpose:\
+Individual article.
+
+src/app/(marketing)/resources/research/page.tsx
+
+Purpose:\
+Research listing.
+
+src/app/(marketing)/resources/research/[slug]/page.tsx
+
+Purpose:\
+Individual research content.
+
+src/app/(marketing)/about/page.tsx
+
+Purpose:\
+About Kivora.
+
+src/app/(marketing)/mission/page.tsx
+
+Purpose:\
+Mission and vision.
+
+src/app/(marketing)/contact/page.tsx
+
+Purpose:\
+Contact.
+
+src/app/(marketing)/partners/page.tsx
+
+Purpose:\
+Partnerships.
+
+src/app/(marketing)/request-demo/page.tsx
+
+Purpose:\
+Demo request.
+
+LEGAL PAGES:
+
+Use a separate legal route group only if it makes the architecture clearer.
+
+Required:\
+privacy.\
+terms.\
+cookies.
+
+GLOBAL APPLICATION FILES:
+
+src/app/layout.tsx\
+src/app/globals.css\
+src/app/robots.ts\
+src/app/sitemap.ts\
+src/app/not-found.tsx\
+src/app/error.tsx
+
+BRAND:
+
+src/components/brand/
+
+- kivora-logo.tsx
+- logo-mark.tsx
+- brand-lockup.tsx
+
+MARKETING LAYOUT COMPONENTS:
+
+src/components/marketing/layout/
+
+- marketing-header.tsx
+- desktop-navigation.tsx
+- mobile-navigation.tsx
+- navigation-dropdown.tsx
+- marketing-footer.tsx
+- announcement-bar.tsx
+
+MARKETING COMPONENTS:
+
+src/components/marketing/
+
+- hero-section.tsx
+- section-heading.tsx
+- platform-overview\.tsx
+- workflow-section.tsx
+- product-preview\.tsx
+- solution-grid.tsx
+- data-transparency-section.tsx
+- security-section.tsx
+- resources-preview\.tsx
+- closing-cta.tsx
+- faq-section.tsx
+
+MARKETING COMPONENTS MUST NOT BECOME ONE HUGE COMPONENT.
+
+Use smaller, reusable sections.
+
+PAGE-SPECIFIC COMPONENTS:
+
+src/features/marketing/home/\
+src/features/marketing/platform/\
+src/features/marketing/solutions/\
+src/features/marketing/methodology/\
+src/features/marketing/resources/\
+src/features/marketing/contact/\
+src/features/marketing/demo/
+
+FORMS:
+
+src/components/forms/
+
+- form-field.tsx
+- text-field.tsx
+- textarea-field.tsx
+- select-field.tsx
+- form-error.tsx
+- form-submit-button.tsx
+
+DESIGN SYSTEM:
+
+src/design-system/
+
+- tokens.ts
+- typography.ts
+- navigation.ts
+- breakpoints.ts
+
+Global design tokens may also be implemented through CSS custom properties in globals.css.
+
+SEO:
+
+src/lib/seo/
+
+- metadata.ts
+- structured-data.ts
+- canonical-url.ts
+
+CONTENT:
+
+src/content/guides/\
+src/content/insights/\
+src/content/research/
+
+Use .mdx for editorial content where appropriate.
+
+PUBLIC IMAGES:
+
+public/brand/\
+public/images/marketing/\
+public/images/products/\
+public/images/illustrations/
+
+MAP AND PRODUCT VISUALS:
+
+Keep product-preview visuals separate from live customer data.
+
+Use clearly labelled illustrative content.
+
+TESTS:
+
+src/components/marketing/\*\*/\*.test.tsx
+
+src/features/marketing/\*\*/\*.test.tsx
+
+apps/web/tests/e2e/
+
+Use:
+
+- Vitest.
+- React Testing Library.
+- Playwright.
+
+Do not duplicate functionality between public pages and authenticated app pages.
+
+Write original professional English content.
+
+The copy must be:
+
+- Clear.
+- Specific.
+- Accurate.
+- Customer-oriented.
+- Globally understandable.
+- Free of exaggerated marketing.
+- Consistent with the brand mission.
+
+Avoid empty phrases such as:\
+"Revolutionary future technology."\
+"World's best AI platform."\
+"Transforming everything."\
+"Unmatched intelligence."
+
+Explain what customers can actually do.
+
+Use specific headings and concise supporting text.
+
+Every feature page should answer:
+
+1. What problem does it solve?
+2. Who benefits?
+3. How does it work?
+4. What does the user actually do?
+5. What information is required?
+6. What is the resulting output?
+7. What are the limitations?
+8. How does the feature connect to other Kivora modules?
+
+Use meaningful internal linking.
+
+Primary conversion:\
+Request a Demo.
+
+Secondary conversion:\
+Create an Account or Explore the Platform, once registration is operational.
+
+Provide contextual CTAs.
+
+Do not place a large registration button on every section.
+
+For enterprise users, make the demo flow clear and professional.
+
+Track important conversion events only through appropriately configured privacy-respecting analytics.
+
+Potential events:
+
+- Homepage CTA click.
+- Platform overview visit.
+- Solution page visit.
+- Demo form start.
+- Demo form submission.
+- Registration.
+- Login.
+- Contact submission.
+
+Do not collect unnecessary personal information.
+
+Use a privacy-respecting analytics implementation selected for the target market.
+
+Implement:
+
+- Page-view measurement.
+- Important conversion events.
+- Traffic source analysis.
+- Form completion measurement.
+- Application adoption metrics.
+
+Avoid invasive tracking.
+
+Add a consent-management mechanism where legally required.
+
+SEO:
+
+- Unique page titles.
+- Unique page descriptions.
+- Canonical URLs.
+- Open Graph images.
+- Structured data where valid.
+- Sitemap.
+- robots.txt.
+- Descriptive image alt text.
+- Good semantic HTML.
+- Appropriate internal linking.
+- Correct indexation policy.
+- Proper redirects.
+
+Do not index private application routes.
+
+Target WCAG 2.2 Level AA.
+
+Test:
+
+- Keyboard operation.
+- Visible focus.
+- Contrast.
+- Screen-reader names.
+- Form error announcements.
+- Dialog accessibility.
+- Navigation behavior.
+- Mobile touch targets.
+- Reduced motion.
+- Semantic headings.
+- Image alternatives.
+- Data visualization alternatives.
+
+Use automated accessibility checks but also conduct manual keyboard and screen-reader testing for critical workflows.
+
+Measure real performance.
+
+Target:
+
+Largest Contentful Paint:\
+<= 2.5 seconds.
+
+Interaction to Next Paint:\
+< 200 milliseconds.
+
+Cumulative Layout Shift:\
+< 0.1.
+
+Optimize:
+
+- Images.
+- Fonts.
+- JavaScript.
+- Rendering.
+- Data fetching.
+- Maps.
+- Charts.
+- Client-side state.
+- Caching.
+
+Avoid unnecessary client-side rendering.
+
+Use server components by default when appropriate.
+
+Do not load large mapping libraries on pages that do not use maps.
+
+Do not report unverified performance scores.
+
+Run the following categories of tests.
+
+A. VISUAL QUALITY
+
+- Consistent branding.
+- Consistent spacing.
+- Proper typography.
+- No overlapping components.
+- No broken images.
+- No awkward text wrapping.
+- No desktop layout errors.
+- No mobile layout errors.
+- No horizontal overflow.
+
+B. FUNCTIONALITY
+
+- All public links work.
+- Navigation works.
+- Dropdowns work.
+- Forms validate.
+- Contact requests submit.
+- Demo requests submit.
+- Login navigation works.
+- Application navigation works.
+- Search works where implemented.
+- Interactive previews work as advertised.
+
+C. RESPONSIVENESS
+
+Test:\
+320px.\
+375px.\
+390px.\
+430px.\
+768px.\
+1024px.\
+1280px.\
+1440px.\
+1920px.
+
+D. ACCESSIBILITY
+
+- Automated accessibility testing.
+- Keyboard navigation.
+- Focus management.
+- Contrast.
+- Form semantics.
+- Screen-reader review for key workflows.
+
+E. SEO
+
+- Metadata.
+- Canonical URLs.
+- Sitemap.
+- Robots rules.
+- Indexability.
+- Structured data.
+- Not-found responses.
+- Open Graph previews.
+
+F. PERFORMANCE
+
+- Lighthouse.
+- Core Web Vitals.
+- Bundle analysis.
+- Image optimization.
+- Real device testing where available.
+
+G. SECURITY
+
+- Content Security Policy.
+- Secure headers.
+- Form validation.
+- Safe HTML handling.
+- Cookie settings.
+- API authorization.
+- Secret handling.
+- Rate limiting.
+- Spam protection.
+
+H. CROSS-BROWSER
+
+Test current versions of:
+
+- Chrome.
+- Edge.
+- Firefox.
+- Safari where available.
+
+Use Playwright for browser automation.
+
+Do not claim a cross-browser test passed if it was only tested in one browser.
+
+Deliver the following:
+
+1. Complete website sitemap.
+2. Brand identity and logo direction.
+3. Design-token system.
+4. Desktop design.
+5. Tablet design.
+6. Mobile design.
+7. Corporate homepage.
+8. All prioritized corporate pages.
+9. Separate marketing navigation.
+10. Separate application navigation.
+11. Responsive component library.
+12. Reusable form library.
+13. Product demonstration visuals.
+14. Product page content.
+15. Solution page content.
+16. Data and methodology pages.
+17. Security page.
+18. Resource-centre architecture.
+19. SEO infrastructure.
+20. Accessibility testing.
+21. Performance testing.
+22. E2E test suite.
+23. Working contact workflow.
+24. Working demo request workflow.
+25. Documentation for maintaining the site.
+
+Do not consider the website complete simply because the homepage renders.
+
+Act as an expert product-design and frontend engineering team.
+
+First inspect the existing repository.
+
+Understand the already approved Kivora architecture.
+
+Preserve the existing TypeScript, Next.js, Python, FastAPI and PostgreSQL decisions.
+
+Do not generate unrelated technology stacks.
+
+Do not replace working backend functionality.
+
+Do not implement the marketing website as one giant page component.
+
+Do not use repetitive generic templates for every page.
+
+Do not fill pages with meaningless text.
+
+Do not generate fake testimonials, clients, statistics, certifications or achievements.
+
+Do not use fake product screenshots without identifying them as demonstrations.
+
+Do not create nonfunctional CTAs.
+
+Do not leave forms without real submission behavior.
+
+Do not use copyrighted third-party graphics without permission.
+
+Do not sacrifice responsive behavior for desktop appearance.
+
+Do not sacrifice accessibility for visual effects.
+
+Do not mark the website complete until all required functionality has been tested.
+
+IMPLEMENTATION SEQUENCE:
+
+PHASE 1:\
+Review existing application and define the complete website information architecture.
+
+PHASE 2:\
+Create design tokens, logo integration, global typography and responsive layout foundations.
+
+PHASE 3:\
+Build header, navigation, footer and reusable marketing components.
+
+PHASE 4:\
+Build the complete homepage.
+
+PHASE 5:\
+Build platform pages.
+
+PHASE 6:\
+Build customer solution pages.
+
+PHASE 7:\
+Build data, methodology and security pages.
+
+PHASE 8:\
+Build resources and company pages.
+
+PHASE 9:\
+Build working contact and request-demo workflows.
+
+PHASE 10:\
+Refine the authenticated application's visual system.
+
+PHASE 11:\
+Complete SEO, accessibility, responsiveness and performance optimization.
+
+PHASE 12:\
+Run the full visual, functional, security and automated test suite.
+
+At each phase, provide:
+
+- Planned routes.
+- Files created.
+- Files modified.
+- Design decisions.
+- Functional behavior.
+- Responsive behavior.
+- Tests performed.
+- Actual test results.
+- Known limitations.
+- Next phase.
+
+Do not attempt to build every page in one generation.
+
+Prioritize the homepage and essential product pages, then expand the complete website consistently.
+
+KIVORA MUST FEEL LIKE A SERIOUS INTERNATIONAL TECHNOLOGY COMPANY.
+
+The website must communicate:
+
+- Clarity.
+- Trust.
+- Scientific responsibility.
+- Product maturity.
+- Technical capability.
+- Human impact.
+- Long-term ambition.
+
+The application must communicate:
+
+- Precision.
+- Reliability.
+- Operational clarity.
+- Security.
+- Efficiency.
+- Accountability.
+
+Do not confuse attractive visuals with professional product quality.
+
+Professional quality means:
+
+- Every page has a clear purpose.
+- Every section communicates useful information.
+- Every interaction works.
+- Every form handles its data correctly.
+- Every product claim is truthful.
+- Every layout is responsive.
+- Every important workflow is accessible.
+- Every important feature is tested.
+
+The company's identity must always remain consistent:
+
+KIVORA.
+
+CHANGING THE FUTURE IS OUR MISSION.
+
+## **7. Professional standards Gemini must meet**
+
+These should be treated as release requirements, not optional design improvements.
+
+| Quality area  | Required standard                                |
+| ------------- | ------------------------------------------------ |
+| Design        | Consistent professional enterprise design system |
+| Responsive    | Mobile, tablet and desktop                       |
+| Accessibility | WCAG 2.2 AA target                               |
+| SEO           | Metadata, sitemap, robots, structured data       |
+| Performance   | Core Web Vitals targets                          |
+| Functionality | All advertised interactions work                 |
+| Security      | Secure forms, authentication and authorization   |
+| Content       | Accurate, original, professional copy            |
+| Testing       | Playwright, Vitest and accessibility testing     |
+
+Use the official standards and documentation:
+
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/?utm_source=chatgpt.com) — accessibility requirements.&#x20;
+
+  [image](https://www.google.com/s2/favicons?domain=https://www.w3.org\&sz=32)
+
+  W3C+1
+
+- [Google Core Web Vitals](https://developers.google.com/search/docs/appearance/core-web-vitals?utm_source=chatgpt.com) — LCP at most 2.5 seconds, INP below 200 ms and CLS below 0.1.&#x20;
+
+  [image](https://www.google.com/s2/favicons?domain=https://developers.google.com\&sz=32)
+
+  Google for Developers
+
+- [Next.js Metadata and Open Graph](https://nextjs.org/docs/app/getting-started/metadata-and-og-images?utm_source=chatgpt.com) — search and social-sharing metadata.
+
+- [Next.js robots.txt](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/robots?utm_source=chatgpt.com) — crawler configuration.&#x20;
+
+  [image](https://www.google.com/s2/favicons?domain=https://nextjs.org\&sz=32)
+
+  Next.js+1
+
+- [web.dev](https://web.dev/?utm_source=chatgpt.com) — performance and modern web development.
+
+## **8. Build in this order**
+
+My recommended implementation priority:
+
+1. Priority 1
+
+   **Corporate website foundation**
+
+   Brand, logo, typography, color system, navigation, footer and responsive layouts.
+2. **Homepage**
+
+   Complete homepage, product demonstration and professional storytelling.
+3. **Commercial pages**
+
+   Platform overview, product pages, warehouse solution and property-management solution.
+4. **Trust and credibility**
+
+   Data sources, methodology, coverage, security and company pages.
+5. **Conversion**
+
+   Working contact, request-demo, authentication entry points and SEO.
+6. **SaaS application**
+
+   Professional dashboard, maps, assessments, actions, inspections and reporting.
+7. **Final quality assurance**
+
+   Responsive testing, accessibility, SEO, performance, security and browser testing.
+
+**My most important instruction:** Give Gemini both the previous Kivora engineering specification and this website specification. Tell it to treat them as one project, with the website specification controlling visual design and public-facing pages.
+
+Do not ask it to build every page in one attempt. Make it complete the homepage to a high standard first, validate it at multiple screen sizes, and then use the approved design system throughout the remaining pages.
+
+Kivora should not just look like another environmental website. It should communicate the credibility, engineering quality and long-term ambition of a global technology company.
+
+**KIVORA — Changing the Future Is Our Mission.**

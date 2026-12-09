@@ -1,10 +1,16 @@
 {
-  "name": "Kivora — Climate Intelligence & Resilience",
+  "name": "Kivora — Climate Resilience Workspace",
   "short_name": "Kivora",
-  "description": "Know the risk. Take action. Protect the future.",
-  "start_url": "/dashboard",
+  "description": "Changing the Future Is Our Mission. Global climate intelligence and resilience management platform.",
+  "start_url": "/",
   "display": "standalone",
-  "background_color": "#022c22",
-  "theme_color": "#064e3b",
-  "icons": []
+  "background_color": "#F2F6F1",
+  "theme_color": "#0B302A",
+  "icons": [
+    {
+      "src": "/brand/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
 }

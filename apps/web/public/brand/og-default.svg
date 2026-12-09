@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0B302A"/>
+  <rect x="64" y="64" width="1072" height="502" rx="18" fill="#103A33" stroke="#245D4D" stroke-width="2"/>
+  <rect x="112" y="120" width="64" height="64" rx="14" fill="#245D4D"/>
+  <path d="M126 164V140L142 132L162 142V156" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M126 158.5L140 147L148.5 154.5L163 142" stroke="#BBD8C4" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="196" y="162" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="28" font-weight="700" letter-spacing="4">KIVORA</text>
+  <text x="112" y="254" fill="#BBD8C4" font-family="system-ui, sans-serif" font-size="20" font-weight="600" letter-spacing="2.5">CHANGING THE FUTURE IS OUR MISSION.</text>
+  <text x="112" y="328" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="52" font-weight="700">Turn environmental intelligence</text>
+  <text x="112" y="392" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="52" font-weight="700">into action that protects the future.</text>
+  <text x="112" y="468" fill="#BBD8C4" font-family="system-ui, sans-serif" font-size="24">Site context, multi-hazard evidence, operational action tracking, and audit-ready exports.</text>
+</svg>
