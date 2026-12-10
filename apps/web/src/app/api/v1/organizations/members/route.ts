@@ -1,3 +1,6 @@
+import { and, eq } from "drizzle-orm";
+import { db } from "@db/index.ts";
+import { memberships, users } from "@db/schema.ts";
 import type { MemberOut } from "@/lib/types";
 import {
   ApiRouteError,
@@ -7,13 +10,13 @@ import {
   recordAudit,
   requireRoles,
 } from "@/lib/server/security";
-import { getStore, newId, nowIso, saveStore } from "@/lib/server/store";
+import { newId, toIso } from "@/lib/server/store";
 
 const VALID_ROLES: MemberOut["role"][] = ["owner", "admin", "manager", "viewer"];
 
 export async function POST(req: Request) {
   try {
-    const ctx = requireRoles(req, "owner", "admin");
+    const ctx = await requireRoles(req, "owner", "admin");
     const body = (await req.json()) as {
       email?: string;
       full_name?: string;
@@ -39,40 +42,43 @@ export async function POST(req: Request) {
       throw new ApiRouteError(422, "Temporary password must be at least 10 characters.");
     }
 
-    const store = getStore();
-    let user = store.users.find((u) => u.email === email);
-    const now = nowIso();
+    const existingUsers = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    let user = existingUsers[0];
 
     if (user) {
-      const existing = store.memberships.find(
-        (m) => m.user_id === user!.id && m.organization_id === ctx.organization.id
-      );
-      if (existing) {
+      const existingMember = await db
+        .select()
+        .from(memberships)
+        .where(and(eq(memberships.userId, user.id), eq(memberships.organizationId, ctx.organization.id)))
+        .limit(1);
+      if (existingMember[0]) {
         throw new ApiRouteError(409, "User is already a member.");
       }
     } else {
-      user = {
-        id: newId(),
-        email,
-        full_name: fullName,
-        password_hash: hashPassword(tempPassword),
-        is_active: true,
-        created_at: now,
-      };
-      store.users.push(user);
+      const insertedUsers = await db
+        .insert(users)
+        .values({
+          id: newId(),
+          email,
+          fullName,
+          passwordHash: hashPassword(tempPassword),
+          isActive: true,
+        })
+        .returning();
+      user = insertedUsers[0];
     }
 
-    const membership = {
-      id: newId(),
-      user_id: user.id,
-      organization_id: ctx.organization.id,
-      role,
-      created_at: now,
-    };
-    store.memberships.push(membership);
-    saveStore();
+    const [membership] = await db
+      .insert(memberships)
+      .values({
+        id: newId(),
+        userId: user.id,
+        organizationId: ctx.organization.id,
+        role,
+      })
+      .returning();
 
-    recordAudit({
+    await recordAudit({
       organizationId: ctx.organization.id,
       actorUserId: ctx.user.id,
       action: "member.added",
@@ -87,9 +93,9 @@ export async function POST(req: Request) {
         membership_id: membership.id,
         user_id: user.id,
         email: user.email,
-        full_name: user.full_name,
+        full_name: user.fullName,
         role: membership.role,
-        created_at: membership.created_at,
+        created_at: toIso(membership.createdAt),
       },
       201
     );

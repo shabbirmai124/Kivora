@@ -1,36 +1,49 @@
+import { eq } from "drizzle-orm";
+import { db } from "@db/index.ts";
+import {
+  actions,
+  assets,
+  findings,
+  maintenanceRecords,
+  properties,
+} from "@db/schema.ts";
 import { getCurrentContext, handleRouteError, jsonResponse } from "@/lib/server/security";
-import { getStore } from "@/lib/server/store";
 import type { SearchResultItem } from "@/lib/types";
 
 export async function GET(req: Request) {
   try {
-    const ctx = getCurrentContext(req);
+    const ctx = await getCurrentContext(req);
     const url = new URL(req.url);
     const q = (url.searchParams.get("q") || "").trim().toLowerCase();
     if (q.length < 2) {
       return jsonResponse([]);
     }
 
-    const store = getStore();
     const orgId = ctx.organization.id;
+    const [orgProps, orgAssets, orgFindings, orgActions, orgMaint] = await Promise.all([
+      db.select().from(properties).where(eq(properties.organizationId, orgId)),
+      db.select().from(assets).where(eq(assets.organizationId, orgId)),
+      db.select().from(findings).where(eq(findings.organizationId, orgId)),
+      db.select().from(actions).where(eq(actions.organizationId, orgId)),
+      db.select().from(maintenanceRecords).where(eq(maintenanceRecords.organizationId, orgId)),
+    ]);
+
     const results: SearchResultItem[] = [];
 
-    for (const p of store.properties) {
-      if (p.organization_id !== orgId) continue;
-      if (`${p.name} ${p.city} ${p.country} ${p.building_type}`.toLowerCase().includes(q)) {
+    for (const p of orgProps) {
+      if (`${p.name} ${p.city} ${p.country} ${p.buildingType}`.toLowerCase().includes(q)) {
         results.push({
           id: p.id,
           type: "property",
           title: p.name,
-          subtitle: `${[p.city, p.country].filter(Boolean).join(", ")} · ${p.building_type.replace(/_/g, " ")}`,
+          subtitle: `${[p.city, p.country].filter(Boolean).join(", ")} · ${p.buildingType.replace(/_/g, " ")}`,
           href: `/dashboard/properties/${p.id}`,
         });
       }
     }
 
-    for (const a of store.assets) {
-      if (a.organization_id !== orgId) continue;
-      if (`${a.name} ${a.category} ${a.location_zone}`.toLowerCase().includes(q)) {
+    for (const a of orgAssets) {
+      if (`${a.name} ${a.category} ${a.locationZone}`.toLowerCase().includes(q)) {
         results.push({
           id: a.id,
           type: "asset",
@@ -41,22 +54,20 @@ export async function GET(req: Request) {
       }
     }
 
-    for (const f of store.findings) {
-      if (f.organization_id !== orgId) continue;
-      if (`${f.title} ${f.hazard_category} ${f.description}`.toLowerCase().includes(q)) {
+    for (const f of orgFindings) {
+      if (`${f.title} ${f.hazardCategory} ${f.description}`.toLowerCase().includes(q)) {
         results.push({
           id: f.id,
           type: "finding",
           title: f.title,
-          subtitle: `${f.hazard_category} · ${f.severity}`,
+          subtitle: `${f.hazardCategory} · ${f.severity}`,
           href: `/dashboard/findings`,
         });
       }
     }
 
-    for (const act of store.actions) {
-      if (act.organization_id !== orgId) continue;
-      if (`${act.title} ${act.hazard_category}`.toLowerCase().includes(q)) {
+    for (const act of orgActions) {
+      if (`${act.title} ${act.hazardCategory}`.toLowerCase().includes(q)) {
         results.push({
           id: act.id,
           type: "action",
@@ -67,9 +78,8 @@ export async function GET(req: Request) {
       }
     }
 
-    for (const m of store.maintenanceRecords) {
-      if (m.organization_id !== orgId) continue;
-      if (`${m.title} ${m.assigned_to_name}`.toLowerCase().includes(q)) {
+    for (const m of orgMaint) {
+      if (`${m.title} ${m.assignedToName}`.toLowerCase().includes(q)) {
         results.push({
           id: m.id,
           type: "maintenance",

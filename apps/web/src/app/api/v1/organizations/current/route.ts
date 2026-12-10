@@ -1,42 +1,43 @@
+import { asc, eq } from "drizzle-orm";
+import { db } from "@db/index.ts";
+import { actions, memberships, properties, users } from "@db/schema.ts";
 import { getCurrentContext, handleRouteError, jsonResponse } from "@/lib/server/security";
-import { getStore } from "@/lib/server/store";
+import { toIso } from "@/lib/server/store";
 
 export async function GET(req: Request) {
   try {
-    const ctx = getCurrentContext(req);
-    const store = getStore();
+    const ctx = await getCurrentContext(req);
 
-    const memberships = store.memberships
-      .filter((m) => m.organization_id === ctx.organization.id)
-      .sort((a, b) => a.created_at.localeCompare(b.created_at));
-
-    const members = memberships
-      .map((m) => {
-        const u = store.users.find((user) => user.id === m.user_id);
-        if (!u) return null;
-        return {
-          membership_id: m.id,
-          user_id: u.id,
-          email: u.email,
-          full_name: u.full_name,
-          role: m.role,
-          created_at: m.created_at,
-        };
-      })
-      .filter(Boolean);
-
-    const orgProps = store.properties.filter((p) => p.organization_id === ctx.organization.id);
-    const orgActions = store.actions.filter((a) => a.organization_id === ctx.organization.id);
+    const [orgMemberships, orgProps, orgActions] = await Promise.all([
+      db
+        .select({
+          membership_id: memberships.id,
+          user_id: users.id,
+          email: users.email,
+          full_name: users.fullName,
+          role: memberships.role,
+          created_at: memberships.createdAt,
+        })
+        .from(memberships)
+        .innerJoin(users, eq(memberships.userId, users.id))
+        .where(eq(memberships.organizationId, ctx.organization.id))
+        .orderBy(asc(memberships.createdAt)),
+      db.select({ id: properties.id }).from(properties).where(eq(properties.organizationId, ctx.organization.id)),
+      db.select({ status: actions.status }).from(actions).where(eq(actions.organizationId, ctx.organization.id)),
+    ]);
 
     return jsonResponse({
       id: ctx.organization.id,
       name: ctx.organization.name,
       slug: ctx.organization.slug,
       industry: ctx.organization.industry,
-      country_code: ctx.organization.country_code,
-      currency_code: ctx.organization.currency_code,
-      plan_tier: ctx.organization.plan_tier,
-      members,
+      country_code: ctx.organization.countryCode,
+      currency_code: ctx.organization.currencyCode,
+      plan_tier: ctx.organization.planTier,
+      members: orgMemberships.map((m) => ({
+        ...m,
+        created_at: toIso(m.created_at),
+      })),
       property_count: orgProps.length,
       open_actions_count: orgActions.filter((a) => a.status !== "completed").length,
       completed_actions_count: orgActions.filter((a) => a.status === "completed").length,

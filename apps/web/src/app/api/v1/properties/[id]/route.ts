@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { and, eq } from "drizzle-orm";
+import { db } from "@db/index.ts";
+import { actions, properties } from "@db/schema.ts";
 import {
   getCurrentContext,
   getOrgPropertyOr404,
@@ -8,17 +11,27 @@ import {
   requireRoles,
   securityHeaders,
 } from "@/lib/server/security";
-import { getStore, nowIso, saveStore, serializeProperty } from "@/lib/server/store";
+import {
+  getLatestAssessmentForProperty,
+  serializePropertyRow,
+} from "@/lib/server/store";
 
 export async function GET(
   req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const ctx = getCurrentContext(req);
+    const ctx = await getCurrentContext(req);
     const { id } = await context.params;
-    const prop = getOrgPropertyOr404(id, ctx.organization.id);
-    return jsonResponse(serializeProperty(getStore(), prop));
+    const prop = await getOrgPropertyOr404(id, ctx.organization.id);
+    const [latest, propActions] = await Promise.all([
+      getLatestAssessmentForProperty(prop.id),
+      db
+        .select({ status: actions.status })
+        .from(actions)
+        .where(eq(actions.propertyId, prop.id)),
+    ]);
+    return jsonResponse(serializePropertyRow(prop, latest, propActions));
   } catch (err) {
     return handleRouteError(err);
   }
@@ -29,41 +42,53 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const ctx = requireRoles(req, "owner", "admin", "manager");
+    const ctx = await requireRoles(req, "owner", "admin", "manager");
     const { id } = await context.params;
-    const prop = getOrgPropertyOr404(id, ctx.organization.id);
+    const prop = await getOrgPropertyOr404(id, ctx.organization.id);
     const body = (await req.json()) as Record<string, unknown>;
 
-    const editable = [
-      "name",
-      "building_type",
-      "address_line",
-      "city",
-      "country",
-      "latitude",
-      "longitude",
-      "floor_area_sqm",
-      "ground_floor_elevation_m",
-      "has_basement",
-      "roof_type",
-      "drainage_condition",
-      "backup_power",
-      "critical_assets",
-      "occupants_count",
-      "notes",
-    ] as const;
-
+    const patch: Partial<typeof properties.$inferInsert> = { updatedAt: new Date() };
     const updatedFields: string[] = [];
-    for (const key of editable) {
-      if (key in body && body[key] !== undefined) {
-        (prop as unknown as Record<string, unknown>)[key] = body[key];
-        updatedFields.push(key);
-      }
-    }
-    prop.updated_at = nowIso();
-    saveStore();
 
-    recordAudit({
+    const mapField = (apiKey: string, dbKey: keyof typeof patch) => {
+      if (apiKey in body && body[apiKey] !== undefined) {
+        (patch as Record<string, unknown>)[dbKey] = body[apiKey];
+        updatedFields.push(apiKey);
+      }
+    };
+
+    mapField("name", "name");
+    mapField("building_type", "buildingType");
+    mapField("address_line", "addressLine");
+    mapField("city", "city");
+    mapField("country", "country");
+    mapField("latitude", "latitude");
+    mapField("longitude", "longitude");
+    mapField("floor_area_sqm", "floorAreaSqm");
+    mapField("ground_floor_elevation_m", "groundFloorElevationM");
+    mapField("has_basement", "hasBasement");
+    mapField("roof_type", "roofType");
+    mapField("drainage_condition", "drainageCondition");
+    mapField("backup_power", "backupPower");
+    mapField("critical_assets", "criticalAssets");
+    mapField("occupants_count", "occupantsCount");
+    mapField("notes", "notes");
+
+    const [updated] = await db
+      .update(properties)
+      .set(patch)
+      .where(and(eq(properties.id, prop.id), eq(properties.organizationId, ctx.organization.id)))
+      .returning();
+
+    const [latest, propActions] = await Promise.all([
+      getLatestAssessmentForProperty(prop.id),
+      db
+        .select({ status: actions.status })
+        .from(actions)
+        .where(eq(actions.propertyId, prop.id)),
+    ]);
+
+    await recordAudit({
       organizationId: ctx.organization.id,
       actorUserId: ctx.user.id,
       action: "property.updated",
@@ -73,7 +98,7 @@ export async function PATCH(
       metadata: { updated_fields: updatedFields.sort() },
     });
 
-    return jsonResponse(serializeProperty(getStore(), prop));
+    return jsonResponse(serializePropertyRow(updated || prop, latest, propActions));
   } catch (err) {
     return handleRouteError(err);
   }
@@ -84,21 +109,16 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const ctx = requireRoles(req, "owner", "admin");
+    const ctx = await requireRoles(req, "owner", "admin");
     const { id } = await context.params;
-    const prop = getOrgPropertyOr404(id, ctx.organization.id);
+    const prop = await getOrgPropertyOr404(id, ctx.organization.id);
     const propName = prop.name;
-    const store = getStore();
-    store.properties = store.properties.filter((p) => p.id !== prop.id);
-    store.assessments = store.assessments.filter((a) => a.property_id !== prop.id);
-    store.actions = store.actions.filter((a) => a.property_id !== prop.id);
-    store.inspections = store.inspections.filter((i) => i.property_id !== prop.id);
-    store.assets = store.assets.filter((a) => a.property_id !== prop.id);
-    store.findings = store.findings.filter((f) => f.property_id !== prop.id);
-    store.maintenanceRecords = store.maintenanceRecords.filter((m) => m.property_id !== prop.id);
-    saveStore();
 
-    recordAudit({
+    await db
+      .delete(properties)
+      .where(and(eq(properties.id, prop.id), eq(properties.organizationId, ctx.organization.id)));
+
+    await recordAudit({
       organizationId: ctx.organization.id,
       actorUserId: ctx.user.id,
       action: "property.deleted",

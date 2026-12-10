@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Building2, Save, Settings, ShieldCheck } from "lucide-react";
-import { apiFetch, getStoredSession, saveAuthSession, getStoredToken } from "@/lib/api";
+import { apiFetch, fetchCurrentSession, getStoredSession, saveSessionMeta } from "@/lib/api";
 import type { OrganizationDetailResponse, OrganizationSettingsOut } from "@/lib/types";
 
 export default function OrganizationSettingsPage() {
@@ -53,7 +53,13 @@ export default function OrganizationSettingsPage() {
 
   useEffect(() => {
     const session = getStoredSession();
-    if (session) setUserRole(session.role);
+    if (session) {
+      setUserRole(session.role);
+    } else {
+      void fetchCurrentSession().then((me) => {
+        if (me) setUserRole(me.role);
+      });
+    }
     void loadSettings();
   }, [loadSettings]);
 
@@ -83,11 +89,8 @@ export default function OrganizationSettingsPage() {
       setSettings(updated);
 
       const session = getStoredSession();
-      const token = getStoredToken();
-      if (session && token) {
-        saveAuthSession({
-          access_token: token,
-          token_type: "bearer",
+      if (session) {
+        saveSessionMeta({
           role: session.role,
           user: session.user,
           organization: {

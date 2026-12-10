@@ -1,4 +1,7 @@
+import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { db } from "@db/index.ts";
+import { actions, observations } from "@db/schema.ts";
 import { generatePropertyCsv } from "@/lib/server/reports";
 import {
   getCurrentContext,
@@ -7,7 +10,13 @@ import {
   recordAudit,
   securityHeaders,
 } from "@/lib/server/security";
-import { getLatestAssessmentForProperty, getStore } from "@/lib/server/store";
+import {
+  getLatestAssessmentForProperty,
+  serializeActionRow,
+  serializeAssessmentRow,
+  serializeObservationRow,
+  serializePropertyRow,
+} from "@/lib/server/store";
 
 function safeFilename(name: string): string {
   return name.replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "property";
@@ -18,27 +27,32 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const ctx = getCurrentContext(req);
+    const ctx = await getCurrentContext(req);
     const { id } = await context.params;
-    const prop = getOrgPropertyOr404(id, ctx.organization.id);
-    const store = getStore();
+    const prop = await getOrgPropertyOr404(id, ctx.organization.id);
 
-    const latest = getLatestAssessmentForProperty(store, prop.id);
-    const observations = latest
-      ? store.observations.filter((o) => o.assessment_id === latest.id)
+    const [latest, propActions] = await Promise.all([
+      getLatestAssessmentForProperty(prop.id),
+      db
+        .select()
+        .from(actions)
+        .where(eq(actions.propertyId, prop.id))
+        .orderBy(desc(actions.createdAt)),
+    ]);
+
+    const obsRows = latest
+      ? await db.select().from(observations).where(eq(observations.assessmentId, latest.id))
       : [];
-    const actions = store.actions
-      .filter((a) => a.property_id === prop.id)
-      .sort((a, b) => b.created_at.localeCompare(a.created_at));
 
+    const serializedObs = obsRows.map(serializeObservationRow);
     const csvText = generatePropertyCsv({
-      prop,
-      assessment: latest,
-      observations,
-      actions,
+      prop: serializePropertyRow(prop, latest, propActions),
+      assessment: latest ? serializeAssessmentRow(latest, obsRows) : null,
+      observations: serializedObs,
+      actions: propActions.map((a) => serializeActionRow(a, prop.name)),
     });
 
-    recordAudit({
+    await recordAudit({
       organizationId: ctx.organization.id,
       actorUserId: ctx.user.id,
       action: "report.exported_csv",

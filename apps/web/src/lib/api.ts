@@ -1,3 +1,4 @@
+import { auth as firebaseAuth, firebaseSignOut } from "./firebase";
 import type { AuthResponse } from "./types";
 
 function resolveApiBase(): string {
@@ -9,8 +10,22 @@ function resolveApiBase(): string {
 }
 
 const API_BASE = resolveApiBase();
-const TOKEN_KEY = "kivora_access_token";
-const SESSION_KEY = "kivora_session_meta";
+
+export type SessionMeta = Omit<AuthResponse, "access_token" | "token_type">;
+
+// Hold non-Firebase bearer tokens strictly in JS memory (never localStorage/sessionStorage).
+let inMemoryToken: string | null = null;
+let inMemorySession: SessionMeta | null = null;
+
+function purgeLegacyLocalStorageTokens(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem("kivora_access_token");
+    window.localStorage.removeItem("kivora_session_meta");
+  } catch {
+    // Ignore storage access errors in restricted frames.
+  }
+}
 
 export class ApiError extends Error {
   status: number;
@@ -21,38 +36,49 @@ export class ApiError extends Error {
 }
 
 export function getStoredToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(TOKEN_KEY);
+  return inMemoryToken;
 }
 
-export function getStoredSession(): Omit<AuthResponse, "access_token" | "token_type"> | null {
-  if (typeof window === "undefined") return null;
-  const raw = window.localStorage.getItem(SESSION_KEY);
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
+export function getStoredSession(): SessionMeta | null {
+  return inMemorySession;
 }
 
 export function saveAuthSession(auth: AuthResponse): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(TOKEN_KEY, auth.access_token);
-  window.localStorage.setItem(
-    SESSION_KEY,
-    JSON.stringify({
-      role: auth.role,
-      user: auth.user,
-      organization: auth.organization,
-    })
-  );
+  purgeLegacyLocalStorageTokens();
+  inMemoryToken = auth.access_token || null;
+  inMemorySession = {
+    role: auth.role,
+    user: auth.user,
+    organization: auth.organization,
+  };
+}
+
+export function saveSessionMeta(meta: SessionMeta): void {
+  purgeLegacyLocalStorageTokens();
+  inMemorySession = meta;
 }
 
 export function clearAuthSession(): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.removeItem(TOKEN_KEY);
-  window.localStorage.removeItem(SESSION_KEY);
+  purgeLegacyLocalStorageTokens();
+  inMemoryToken = null;
+  inMemorySession = null;
+}
+
+async function resolveBearerToken(): Promise<string | null> {
+  if (inMemoryToken) return inMemoryToken;
+  if (typeof window === "undefined") return null;
+  try {
+    await Promise.race([
+      firebaseAuth.authStateReady(),
+      new Promise<void>((resolve) => window.setTimeout(resolve, 1200)),
+    ]);
+    if (firebaseAuth.currentUser) {
+      return await firebaseAuth.currentUser.getIdToken();
+    }
+  } catch {
+    // Fall back to HttpOnly session cookie when Firebase Auth has no active user.
+  }
+  return null;
 }
 
 export async function apiFetch<T>(
@@ -61,11 +87,13 @@ export async function apiFetch<T>(
 ): Promise<T> {
   const { skipAuth = false, headers: customHeaders, ...rest } = options;
   const headers = new Headers(customHeaders);
+  headers.set("X-Requested-With", "XMLHttpRequest");
+
   if (!headers.has("Content-Type") && rest.body) {
     headers.set("Content-Type", "application/json");
   }
   if (!skipAuth) {
-    const token = getStoredToken();
+    const token = await resolveBearerToken();
     if (token) {
       headers.set("Authorization", `Bearer ${token}`);
     }
@@ -73,6 +101,7 @@ export async function apiFetch<T>(
 
   const response = await fetch(`${API_BASE}${path}`, {
     ...rest,
+    credentials: "include",
     headers,
   });
 
@@ -97,10 +126,52 @@ export async function apiFetch<T>(
   return data as T;
 }
 
+export async function fetchCurrentSession(): Promise<SessionMeta | null> {
+  try {
+    const res = await apiFetch<SessionMeta & { authenticated?: boolean }>("/auth/me?optional=1");
+    if (res && res.authenticated !== false && res.user && res.organization) {
+      const meta: SessionMeta = {
+        role: res.role,
+        user: res.user,
+        organization: res.organization,
+      };
+      saveSessionMeta(meta);
+      return meta;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function logoutSession(): Promise<void> {
+  try {
+    await apiFetch("/auth/logout", { method: "POST" });
+  } catch {
+    // Best-effort server revocation
+  }
+  try {
+    if (firebaseAuth.currentUser) {
+      await firebaseSignOut();
+    }
+  } catch {
+    // Ignore Firebase sign-out error
+  }
+  clearAuthSession();
+}
+
 export async function downloadAuthorizedFile(path: string, fallbackName: string): Promise<void> {
-  const token = getStoredToken();
+  const token = await resolveBearerToken();
+  const headers: Record<string, string> = {
+    "X-Requested-With": "XMLHttpRequest",
+  };
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
   const response = await fetch(`${API_BASE}${path}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    credentials: "include",
+    headers,
   });
   if (!response.ok) {
     const raw = await response.text();
@@ -109,7 +180,7 @@ export async function downloadAuthorizedFile(path: string, fallbackName: string)
       const data = JSON.parse(raw) as { detail?: unknown };
       if (data.detail) detail = String(data.detail);
     } catch {
-      // The API may return plain text for upstream and proxy errors.
+      // Plain text error body
     }
     throw new ApiError(response.status, detail);
   }

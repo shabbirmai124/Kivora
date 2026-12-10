@@ -1,26 +1,41 @@
-import { getCurrentContext, handleRouteError, jsonResponse } from "@/lib/server/security";
+import {
+  buildClearSessionCookieHeader,
+  getCurrentContext,
+  handleRouteError,
+  jsonResponse,
+  serializeOrganizationSummary,
+} from "@/lib/server/security";
 
 export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const optional = url.searchParams.get("optional") === "1";
+
   try {
-    const ctx = getCurrentContext(req);
+    const ctx = await getCurrentContext(req);
     return jsonResponse({
+      authenticated: true,
       user: {
         id: ctx.user.id,
         email: ctx.user.email,
-        full_name: ctx.user.full_name,
+        full_name: ctx.user.fullName,
       },
-      organization: {
-        id: ctx.organization.id,
-        name: ctx.organization.name,
-        slug: ctx.organization.slug,
-        industry: ctx.organization.industry,
-        country_code: ctx.organization.country_code,
-        currency_code: ctx.organization.currency_code,
-        plan_tier: ctx.organization.plan_tier,
-      },
+      organization: serializeOrganizationSummary(ctx.organization),
       role: ctx.membership.role,
     });
   } catch (err) {
+    if (optional) {
+      const res = jsonResponse({
+        authenticated: false,
+        user: null,
+        organization: null,
+        role: null,
+      });
+      if (req.headers.get("cookie")?.includes("kivora_session=")) {
+        res.headers.append("Set-Cookie", buildClearSessionCookieHeader());
+      }
+      return res;
+    }
     return handleRouteError(err);
   }
 }
+

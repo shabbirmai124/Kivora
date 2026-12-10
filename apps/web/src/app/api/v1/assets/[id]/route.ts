@@ -1,4 +1,7 @@
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { db } from "@db/index.ts";
+import { assets, properties } from "@db/schema.ts";
 import {
   ApiRouteError,
   handleRouteError,
@@ -6,7 +9,7 @@ import {
   recordAudit,
   requireRoles,
 } from "@/lib/server/security";
-import { getStore, nowIso, saveStore } from "@/lib/server/store";
+import { toIso } from "@/lib/server/store";
 
 const PatchAssetSchema = z.object({
   status: z.enum(["operational", "attention_needed", "offline", "retired"]).optional(),
@@ -18,32 +21,64 @@ const PatchAssetSchema = z.object({
 
 export async function PATCH(req: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    const ctx = requireRoles(req, "owner", "admin", "manager");
+    const ctx = await requireRoles(req, "owner", "admin", "manager");
     const { id } = await context.params;
     const parsed = PatchAssetSchema.safeParse(await req.json());
     if (!parsed.success) {
       return jsonResponse({ detail: "Invalid asset update." }, 400);
     }
 
-    const store = getStore();
-    const record = store.assets.find((a) => a.id === id && a.organization_id === ctx.organization.id);
-    if (!record) throw new ApiRouteError(404, "Asset not found.");
+    const found = await db
+      .select()
+      .from(assets)
+      .where(and(eq(assets.id, id), eq(assets.organizationId, ctx.organization.id)))
+      .limit(1);
+    if (!found[0]) throw new ApiRouteError(404, "Asset not found.");
 
-    Object.assign(record, parsed.data, { updated_at: nowIso() });
-    saveStore();
+    const patch: Partial<typeof assets.$inferInsert> = { updatedAt: new Date() };
+    if (parsed.data.status !== undefined) patch.status = parsed.data.status;
+    if (parsed.data.criticality !== undefined) patch.criticality = parsed.data.criticality;
+    if (parsed.data.location_zone !== undefined) patch.locationZone = parsed.data.location_zone;
+    if (parsed.data.last_serviced_at !== undefined) patch.lastServicedAt = parsed.data.last_serviced_at;
+    if (parsed.data.notes !== undefined) patch.notes = parsed.data.notes;
 
-    recordAudit({
+    const [updated] = await db
+      .update(assets)
+      .set(patch)
+      .where(eq(assets.id, id))
+      .returning();
+
+    await recordAudit({
       organizationId: ctx.organization.id,
       actorUserId: ctx.user.id,
       action: "asset.updated",
       resourceType: "asset",
-      resourceId: record.id,
+      resourceId: updated.id,
       req,
       metadata: parsed.data,
     });
 
-    const prop = store.properties.find((p) => p.id === record.property_id);
-    return jsonResponse({ ...record, property_name: prop?.name || "Property" });
+    const propRows = await db
+      .select({ name: properties.name })
+      .from(properties)
+      .where(eq(properties.id, updated.propertyId))
+      .limit(1);
+
+    return jsonResponse({
+      id: updated.id,
+      organization_id: updated.organizationId,
+      property_id: updated.propertyId,
+      property_name: propRows[0]?.name || "Property",
+      name: updated.name,
+      category: updated.category,
+      criticality: updated.criticality,
+      status: updated.status,
+      location_zone: updated.locationZone,
+      last_serviced_at: updated.lastServicedAt ?? null,
+      notes: updated.notes,
+      created_at: toIso(updated.createdAt),
+      updated_at: toIso(updated.updatedAt),
+    });
   } catch (err) {
     return handleRouteError(err);
   }
@@ -51,20 +86,22 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
 
 export async function DELETE(req: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    const ctx = requireRoles(req, "owner", "admin");
+    const ctx = await requireRoles(req, "owner", "admin");
     const { id } = await context.params;
-    const store = getStore();
-    const idx = store.assets.findIndex((a) => a.id === id && a.organization_id === ctx.organization.id);
-    if (idx === -1) throw new ApiRouteError(404, "Asset not found.");
 
-    const [removed] = store.assets.splice(idx, 1);
-    saveStore();
-    recordAudit({
+    const deleted = await db
+      .delete(assets)
+      .where(and(eq(assets.id, id), eq(assets.organizationId, ctx.organization.id)))
+      .returning({ id: assets.id });
+
+    if (!deleted[0]) throw new ApiRouteError(404, "Asset not found.");
+
+    await recordAudit({
       organizationId: ctx.organization.id,
       actorUserId: ctx.user.id,
       action: "asset.deleted",
       resourceType: "asset",
-      resourceId: removed.id,
+      resourceId: deleted[0].id,
       req,
     });
     return jsonResponse({ deleted: true });

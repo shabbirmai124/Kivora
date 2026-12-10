@@ -1,10 +1,10 @@
 import type {
-  ActionRecord,
-  AssessmentRecord,
-  ObservationRecord,
-  OrganizationRecord,
-  PropertyRecord,
-} from "./store";
+  ActionOut,
+  ObservationOut,
+  OrganizationSummary,
+  PropertyOut,
+  RiskAssessmentOut,
+} from "@/lib/types";
 
 function csvCell(value: string | number | null | undefined): string {
   const s = value === null || value === undefined ? "" : String(value);
@@ -15,10 +15,10 @@ function csvCell(value: string | number | null | undefined): string {
 }
 
 export function generatePropertyCsv(params: {
-  prop: PropertyRecord;
-  assessment: AssessmentRecord | null;
-  observations: ObservationRecord[];
-  actions: ActionRecord[];
+  prop: PropertyOut;
+  assessment: RiskAssessmentOut | null;
+  observations: ObservationOut[];
+  actions: ActionOut[];
 }): string {
   const { prop, assessment, observations, actions } = params;
   const rows: Array<Array<string | number | null>> = [
@@ -86,11 +86,11 @@ function wrapLine(text: string, maxChars = 92): string[] {
 }
 
 export function generatePropertyPdfBytes(params: {
-  organization: OrganizationRecord;
-  prop: PropertyRecord;
-  assessment: AssessmentRecord | null;
-  observations: ObservationRecord[];
-  actions: ActionRecord[];
+  organization: OrganizationSummary;
+  prop: PropertyOut;
+  assessment: RiskAssessmentOut | null;
+  observations: ObservationOut[];
+  actions: ActionOut[];
 }): Buffer {
   const { organization, prop, assessment, observations, actions } = params;
 

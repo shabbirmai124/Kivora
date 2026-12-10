@@ -1,4 +1,7 @@
+import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
+import { db } from "@db/index.ts";
+import { findings, properties } from "@db/schema.ts";
 import {
   getCurrentContext,
   getOrgPropertyOr404,
@@ -7,7 +10,7 @@ import {
   recordAudit,
   requireRoles,
 } from "@/lib/server/security";
-import { getStore, newId, nowIso, saveStore } from "@/lib/server/store";
+import { newId, toIso } from "@/lib/server/store";
 
 const CreateFindingSchema = z.object({
   property_id: z.string().min(1),
@@ -19,27 +22,46 @@ const CreateFindingSchema = z.object({
   evidence_source: z.string().trim().max(240).optional().default("Internal inspection / assessment review"),
 });
 
+function serializeFinding(f: typeof findings.$inferSelect, propertyName: string) {
+  return {
+    id: f.id,
+    organization_id: f.organizationId,
+    property_id: f.propertyId,
+    property_name: propertyName,
+    assessment_id: f.assessmentId ?? null,
+    title: f.title,
+    description: f.description,
+    hazard_category: f.hazardCategory,
+    severity: f.severity,
+    status: f.status,
+    evidence_source: f.evidenceSource,
+    linked_action_id: f.linkedActionId ?? null,
+    created_at: toIso(f.createdAt),
+    updated_at: toIso(f.updatedAt),
+  };
+}
+
 export async function GET(req: Request) {
   try {
-    const ctx = getCurrentContext(req);
+    const ctx = await getCurrentContext(req);
     const url = new URL(req.url);
     const propertyId = url.searchParams.get("property_id");
-    const store = getStore();
-    const propNames = new Map(
-      store.properties
-        .filter((p) => p.organization_id === ctx.organization.id)
-        .map((p) => [p.id, p.name])
-    );
 
-    const rows = store.findings
-      .filter((f) => f.organization_id === ctx.organization.id && (!propertyId || f.property_id === propertyId))
-      .sort((a, b) => b.created_at.localeCompare(a.created_at))
-      .map((f) => ({
-        ...f,
-        property_name: propNames.get(f.property_id) || "Property",
-      }));
+    const [orgProps, rows] = await Promise.all([
+      db
+        .select({ id: properties.id, name: properties.name })
+        .from(properties)
+        .where(eq(properties.organizationId, ctx.organization.id)),
+      db
+        .select()
+        .from(findings)
+        .where(eq(findings.organizationId, ctx.organization.id))
+        .orderBy(desc(findings.createdAt)),
+    ]);
 
-    return jsonResponse(rows);
+    const propNames = new Map(orgProps.map((p) => [p.id, p.name]));
+    const filtered = propertyId ? rows.filter((f) => f.propertyId === propertyId) : rows;
+    return jsonResponse(filtered.map((f) => serializeFinding(f, propNames.get(f.propertyId) || "Property")));
   } catch (err) {
     return handleRouteError(err);
   }
@@ -47,34 +69,34 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const ctx = requireRoles(req, "owner", "admin", "manager");
+    const ctx = await requireRoles(req, "owner", "admin", "manager");
     const parsed = CreateFindingSchema.safeParse(await req.json());
     if (!parsed.success) {
       return jsonResponse({ detail: parsed.error.issues[0]?.message || "Invalid finding payload." }, 400);
     }
 
-    const prop = getOrgPropertyOr404(parsed.data.property_id, ctx.organization.id);
-    const store = getStore();
-    const ts = nowIso();
-    const record = {
-      id: newId(),
-      organization_id: ctx.organization.id,
-      property_id: prop.id,
-      assessment_id: parsed.data.assessment_id,
-      title: parsed.data.title,
-      description: parsed.data.description,
-      hazard_category: parsed.data.hazard_category,
-      severity: parsed.data.severity,
-      status: "open" as const,
-      evidence_source: parsed.data.evidence_source,
-      linked_action_id: null,
-      created_at: ts,
-      updated_at: ts,
-    };
-    store.findings.push(record);
-    saveStore();
+    const prop = await getOrgPropertyOr404(parsed.data.property_id, ctx.organization.id);
+    const now = new Date();
+    const [record] = await db
+      .insert(findings)
+      .values({
+        id: newId(),
+        organizationId: ctx.organization.id,
+        propertyId: prop.id,
+        assessmentId: parsed.data.assessment_id,
+        title: parsed.data.title,
+        description: parsed.data.description,
+        hazardCategory: parsed.data.hazard_category,
+        severity: parsed.data.severity,
+        status: "open",
+        evidenceSource: parsed.data.evidence_source,
+        linkedActionId: null,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .returning();
 
-    recordAudit({
+    await recordAudit({
       organizationId: ctx.organization.id,
       actorUserId: ctx.user.id,
       action: "finding.created",
@@ -84,7 +106,7 @@ export async function POST(req: Request) {
       metadata: { property_id: prop.id, severity: record.severity },
     });
 
-    return jsonResponse({ ...record, property_name: prop.name }, 201);
+    return jsonResponse(serializeFinding(record, prop.name), 201);
   } catch (err) {
     return handleRouteError(err);
   }

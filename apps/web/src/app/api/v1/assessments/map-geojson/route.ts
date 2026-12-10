@@ -1,14 +1,27 @@
+import { desc, eq } from "drizzle-orm";
+import { db } from "@db/index.ts";
+import { assessments, properties } from "@db/schema.ts";
 import { getCurrentContext, handleRouteError, jsonResponse } from "@/lib/server/security";
-import { getLatestAssessmentForProperty, getStore } from "@/lib/server/store";
 
 export async function GET(req: Request) {
   try {
-    const ctx = getCurrentContext(req);
-    const store = getStore();
-    const props = store.properties.filter((p) => p.organization_id === ctx.organization.id);
+    const ctx = await getCurrentContext(req);
+    const [orgProps, orgAssessments] = await Promise.all([
+      db.select().from(properties).where(eq(properties.organizationId, ctx.organization.id)),
+      db
+        .select()
+        .from(assessments)
+        .where(eq(assessments.organizationId, ctx.organization.id))
+        .orderBy(desc(assessments.assessedAt)),
+    ]);
 
-    const features = props.map((prop) => {
-      const latest = getLatestAssessmentForProperty(store, prop.id);
+    const latestByProp = new Map<string, typeof orgAssessments[number]>();
+    for (const a of orgAssessments) {
+      if (!latestByProp.has(a.propertyId)) latestByProp.set(a.propertyId, a);
+    }
+
+    const features = orgProps.map((prop) => {
+      const latest = latestByProp.get(prop.id) ?? null;
       return {
         type: "Feature",
         geometry: {
@@ -18,16 +31,16 @@ export async function GET(req: Request) {
         properties: {
           property_id: prop.id,
           name: prop.name,
-          building_type: prop.building_type,
+          building_type: prop.buildingType,
           city: prop.city,
           country: prop.country,
-          overall_score: latest ? latest.overall_score : null,
-          overall_tier: latest ? latest.overall_tier : "unassessed",
-          flood_tier: latest ? latest.flood_tier : "unassessed",
-          heat_tier: latest ? latest.heat_tier : "unassessed",
-          storm_tier: latest ? latest.storm_tier : "unassessed",
-          drought_tier: latest ? latest.drought_tier : "unassessed",
-          confidence_level: latest ? latest.confidence_level : "none",
+          overall_score: latest ? latest.overallScore : null,
+          overall_tier: latest ? latest.overallTier : "unassessed",
+          flood_tier: latest ? latest.floodTier : "unassessed",
+          heat_tier: latest ? latest.heatTier : "unassessed",
+          storm_tier: latest ? latest.stormTier : "unassessed",
+          drought_tier: latest ? latest.droughtTier : "unassessed",
+          confidence_level: latest ? latest.confidenceLevel : "none",
         },
       };
     });

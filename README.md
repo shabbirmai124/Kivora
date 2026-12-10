@@ -20,9 +20,9 @@
 
 ---
 
-## Platform Showcase — 10 Real High-Resolution Application Screenshots
+## Platform Showcase — 13 Real High-Resolution Application Screenshots
 
-All 10 Retina (`2880 × 1800`) screenshots below were captured directly from the live running Kivora platform using Chromium against real-time API responses and active chart instances.
+All 13 Retina (`2880 × 1800`) screenshots below were captured directly from the live running Kivora platform using Chromium against real-time API responses, PostgreSQL Cloud SQL persistence, and active chart instances.
 
 ### 1. Flagship Hero & Animated Orbital Telemetry Engine (`/`)
 ![Kivora Hero and Animated Orbital Telemetry Engine](docs/images/screens/01-hero-orbital-telemetry.png)
@@ -66,6 +66,20 @@ All 10 Retina (`2880 × 1800`) screenshots below were captured directly from the
 ![Kivora Reports and Export Analytics](docs/images/screens/10-reports-analytics-export.png)
 - Portfolio execution dashboard graphing open vs. completed mitigation tasks alongside instant tenant-authorized **Export PDF** dossiers and **Export CSV** site action ledgers.
 
+### 11. Organization Registration, Salted Scrypt & Cloud SQL Provisioning (`/register`)
+![Kivora Organization Registration Workspace](docs/images/screens/11-auth-organization-register.png)
+- Full-width sector selection (`Small Business`, `Property Management`, `Warehousing & Logistics`, `Agriculture`, `NGO / School / Public`), ISO country and currency defaults, live `10+` character password strength validation with show/hide visibility toggle, and one-click **Continue with Google** onboarding.
+- Creates tenant-isolated records in Cloud SQL PostgreSQL (`users`, `organizations`, `memberships`, `user_sessions`) using cryptographic salted `scrypt` password hashing (`16`-byte salt + `64`-byte derived key), records an immutable `user.registered` audit event, and issues a partitioned `HttpOnly; Secure; SameSite=None` session cookie (`kivora_session`).
+
+### 12. Multi-Factor Workspace Sign-In, Google OAuth & Demo Access (`/login`)
+![Kivora Workspace Sign-In Portal](docs/images/screens/12-auth-workspace-signin.png)
+- Supports both **Google Sign-In** (verified server-side via `firebase-admin` ID token validation and `GoogleAuthProvider` popup/redirect flows) and **Work Email & Password** verification stored in PostgreSQL (`user_sessions` SHA-256 session token hashes).
+- Automatically detects active authenticated sessions for zero-friction workspace continuation, embeds CSRF protection (`X-Requested-With` / `Origin` checks) on cookie-authenticated mutations, and allows instant exploration via **Launch Instant Demo Workspace (3 Sample Properties)**.
+
+### 13. Team RBAC Administration & Immutable Security Audit Log (`/dashboard/organization`)
+![Kivora Team RBAC and Security Audit Log](docs/images/screens/13-auth-rbac-security-audit.png)
+- Live post-authentication **Governance** console displaying persisted Cloud SQL organization metrics, owner-scoped team member provisioning (`Owner`, `Admin`, `Manager`, `Viewer`), real-time role assignment updates, and the immutable **Security Audit Log** capturing `user.registered`, `user.logged_in`, `user.google_logged_in`, and `user.login_failed` events with timestamp and client IP attribution.
+
 ---
 
 ## Core Mission, Legal Trust Center & Transparency
@@ -74,7 +88,7 @@ All 10 Retina (`2880 × 1800`) screenshots below were captured directly from the
 - **Enterprise Legal & Trust Center (`/privacy`, `/terms`, `/cookies`, `/security`):**
   - **Terms & Conditions (`/terms`):** Comprehensive 10-section enterprise service agreement covering analytical planning scope vs. emergency services, RBAC governance, third-party CC BY 4.0 / ODbL licenses, full customer data ownership, and liability boundaries.
   - **Privacy Policy (`/privacy`):** 9-section global privacy notice with a transparent data-collection matrix, strict coordinate-only outbound lookup guarantees (customer names/emails are never sent to Open-Meteo or OSM), multi-tenant isolation documentation, cascading deletion policy, and GDPR data rights.
-  - **Cookie & Storage Policy (`/cookies`):** Complete key-by-key inventory of essential local session storage (`kivora_access_token`, `kivora_session_meta`, `kivora_cookie_notice_v1`, `kivora_announcement_dismissed_v1`) with zero advertising or behavioral tracking pixels.
+  - **Cookie & Storage Policy (`/cookies`):** Complete key-by-key inventory documenting the essential `kivora_session` (`HttpOnly; Secure; SameSite=None; Partitioned`) session cookie, in-memory session context, and UI notice preferences with zero advertising or behavioral tracking pixels.
 
 ---
 
@@ -90,7 +104,7 @@ Kivora separates the presentation/BFF layer (`apps/web`) from the Python analyti
 ├── docs/
 │   ├── ARCHITECTURE.md                   # Detailed technical design architecture
 │   └── images/
-│       └── screens/                      # 10 Retina (2880x1800) verified app screenshots
+│       └── screens/                      # 13 Retina (2880x1800) verified app screenshots
 │           ├── 01-hero-orbital-telemetry.png
 │           ├── 02-enterprise-mega-menu.png
 │           ├── 03-capability-explorer-charts.png
@@ -100,7 +114,10 @@ Kivora separates the presentation/BFF layer (`apps/web`) from the Python analyti
 │           ├── 07-property-dossier-ai.png
 │           ├── 08-actions-kanban-board.png
 │           ├── 09-inspections-maintenance.png
-│           └── 10-reports-analytics-export.png
+│           ├── 10-reports-analytics-export.png
+│           ├── 11-auth-organization-register.png
+│           ├── 12-auth-workspace-signin.png
+│           └── 13-auth-rbac-security-audit.png
 ├── apps/
 │   ├── api/                              # Python 3.11 + FastAPI + SQLAlchemy + PostGIS backend
 │   │   ├── Dockerfile
@@ -148,7 +165,7 @@ Both `apps/web/src/app/api/v1/*` and `apps/api/app/api/routes/*` serve consisten
 
 - `GET /api/v1/health` — System health & database readiness check
 - `GET /api/v1/telemetry/live?lat=...&lon=...&label=...` — Cached (5 min TTL) real-time Open-Meteo Forecast + GloFAS Flood ingestion with explicit status flags
-- `POST /api/v1/auth/register` & `/login` — Organization registration & salted HS256 JWT authentication
+- `POST /api/v1/auth/register`, `/login`, `/google`, `/demo`, `/logout`, & `GET /me` — PostgreSQL Cloud SQL organization onboarding, salted `scrypt` password verification, Firebase ID token validation, `HttpOnly` session cookies, and instant demo workspace seeding
 - `GET/POST/DELETE /api/v1/properties` — Tenant-scoped site CRUD with cascade deletion across child assets, findings, and maintenance tasks
 - `POST /api/v1/properties/{id}/assessments` & `GET /api/v1/assessments/map-geojson` — Live hazard assessment engine & MapLibre GeoJSON output
 - `GET/POST/PATCH /api/v1/assets`, `/findings`, `/actions`, `/inspections`, `/maintenance` — Full resilience operations workflow

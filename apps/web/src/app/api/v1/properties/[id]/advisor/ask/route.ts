@@ -1,3 +1,6 @@
+import { and, desc, eq, ne } from "drizzle-orm";
+import { db } from "@db/index.ts";
+import { actions, observations } from "@db/schema.ts";
 import { answerPropertyQuestion } from "@/lib/server/advisor";
 import {
   ApiRouteError,
@@ -8,7 +11,13 @@ import {
   jsonResponse,
   recordAudit,
 } from "@/lib/server/security";
-import { getLatestAssessmentForProperty, getStore } from "@/lib/server/store";
+import {
+  getLatestAssessmentForProperty,
+  serializeActionRow,
+  serializeAssessmentRow,
+  serializeObservationRow,
+  serializePropertyRow,
+} from "@/lib/server/store";
 
 export async function POST(
   req: Request,
@@ -16,9 +25,9 @@ export async function POST(
 ) {
   try {
     enforceRateLimit("advisor_ask", req, 25);
-    const ctx = getCurrentContext(req);
+    const ctx = await getCurrentContext(req);
     const { id } = await context.params;
-    const prop = getOrgPropertyOr404(id, ctx.organization.id);
+    const prop = await getOrgPropertyOr404(id, ctx.organization.id);
     const body = (await req.json()) as { question?: string };
     const question = String(body.question || "").trim();
 
@@ -26,24 +35,28 @@ export async function POST(
       throw new ApiRouteError(422, "Question must be between 3 and 1500 characters.");
     }
 
-    const store = getStore();
-    const latestAssessment = getLatestAssessmentForProperty(store, prop.id);
-    const observations = latestAssessment
-      ? store.observations.filter((o) => o.assessment_id === latestAssessment.id)
+    const [latest, openActions] = await Promise.all([
+      getLatestAssessmentForProperty(prop.id),
+      db
+        .select()
+        .from(actions)
+        .where(and(eq(actions.propertyId, prop.id), ne(actions.status, "completed")))
+        .orderBy(desc(actions.createdAt)),
+    ]);
+
+    const obsRows = latest
+      ? await db.select().from(observations).where(eq(observations.assessmentId, latest.id))
       : [];
-    const openActions = store.actions
-      .filter((a) => a.property_id === prop.id && a.status !== "completed")
-      .sort((a, b) => b.created_at.localeCompare(a.created_at));
 
     const result = await answerPropertyQuestion({
       question,
-      prop,
-      assessment: latestAssessment,
-      observations,
-      openActions,
+      prop: serializePropertyRow(prop, latest, openActions),
+      assessment: latest ? serializeAssessmentRow(latest, obsRows) : null,
+      observations: obsRows.map(serializeObservationRow),
+      openActions: openActions.map((a) => serializeActionRow(a, prop.name)),
     });
 
-    recordAudit({
+    await recordAudit({
       organizationId: ctx.organization.id,
       actorUserId: ctx.user.id,
       action: "advisor.queried",

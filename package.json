@@ -13,7 +13,14 @@
     "typecheck": "npm run typecheck --workspace=apps/web"
   },
   "dependencies": {
+    "@types/pg": "^8.23.1",
+    "dotenv": "^18.0.10",
+    "drizzle-kit": "^0.31.11",
+    "drizzle-orm": "^0.45.4",
     "echarts": "^6.1.0",
+    "firebase": "^13.5.0",
+    "firebase-admin": "^14.6.0",
+    "pg": "^8.23.1",
     "zod": "^4.6.7"
   }
 }

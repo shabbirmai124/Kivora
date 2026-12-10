@@ -1,5 +1,11 @@
-import type { AdvisorAnswerResponse, CitationItem } from "@/lib/types";
-import type { ActionRecord, AssessmentRecord, ObservationRecord, PropertyRecord } from "./store";
+import type {
+  ActionOut,
+  AdvisorAnswerResponse,
+  CitationItem,
+  ObservationOut,
+  PropertyOut,
+  RiskAssessmentOut,
+} from "@/lib/types";
 
 interface GuidanceDocument {
   source_id: string;
@@ -85,7 +91,7 @@ const ADVISOR_DISCLAIMER =
   "Guidance is synthesized from verified property assessment records and public resilience frameworks. " +
   "Kivora does not issue official forecasts, risk probabilities, or emergency evacuation orders.";
 
-function rankHazards(assessment: AssessmentRecord | null): string[] {
+function rankHazards(assessment: RiskAssessmentOut | null): string[] {
   if (!assessment) return ["flood", "heat", "storm", "drought"];
   return [
     ["flood", assessment.flood_score] as const,
@@ -130,7 +136,7 @@ function retrieveRelevantGuidance(
   return scored.slice(0, topK).map((s) => s.doc);
 }
 
-function formatObservedMetrics(observations: ObservationRecord[]): string[] {
+function formatObservedMetrics(observations: ObservationOut[]): string[] {
   return observations
     .filter((obs) => obs.quality_status === "ok" && obs.metric_value !== null)
     .map(
@@ -141,9 +147,9 @@ function formatObservedMetrics(observations: ObservationRecord[]): string[] {
 }
 
 function buildDeterministicAnswer(params: {
-  prop: PropertyRecord;
-  assessment: AssessmentRecord | null;
-  openActions: ActionRecord[];
+  prop: PropertyOut;
+  assessment: RiskAssessmentOut | null;
+  openActions: ActionOut[];
   docs: GuidanceDocument[];
   observedLines: string[];
 }): string {
@@ -205,10 +211,10 @@ function buildDeterministicAnswer(params: {
 
 export async function answerPropertyQuestion(params: {
   question: string;
-  prop: PropertyRecord;
-  assessment: AssessmentRecord | null;
-  observations: ObservationRecord[];
-  openActions: ActionRecord[];
+  prop: PropertyOut;
+  assessment: RiskAssessmentOut | null;
+  observations: ObservationOut[];
+  openActions: ActionOut[];
 }): Promise<AdvisorAnswerResponse> {
   const { question, prop, assessment, observations, openActions } = params;
   const ranked = rankHazards(assessment);

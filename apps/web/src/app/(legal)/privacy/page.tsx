@@ -166,7 +166,7 @@ export default function PrivacyPage() {
         <section id="tenant-isolation" className="scroll-mt-28 space-y-3 text-sm leading-7 text-[#16231E]">
           <h2 className="font-display text-xl font-bold text-[#0B302A]">5. Multi-Tenant Isolation &amp; Access Controls</h2>
           <p className="text-[#64736B]">
-            All workspace entities carry explicit organization scoping verified server-side on every authenticated API call using signed HS256 Bearer tokens and role checks (`owner`, `admin`, `manager`, `member`, `viewer`). Public marketing pages and public telemetry views are architecturally separated from tenant workspace storage. Passwords are stored using salted cryptographic hashing rather than plaintext.
+            All workspace entities carry explicit organization scoping verified server-side on every authenticated API call using HttpOnly session cookies, verified identity tokens, and role checks (`owner`, `admin`, `manager`, `member`, `viewer`). Public marketing pages and public telemetry views are architecturally separated from tenant workspace storage. Passwords are stored using salted scrypt hashing rather than plaintext.
           </p>
         </section>
 

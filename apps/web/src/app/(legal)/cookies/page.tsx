@@ -13,18 +13,18 @@ export const metadata: Metadata = buildMarketingMetadata({
 
 const STORAGE_KEYS = [
   {
-    key: "kivora_access_token",
+    key: "kivora_session",
     type: "Essential Authentication",
-    storage: "localStorage",
-    purpose: "Stores your signed HS256 organization Bearer session token while signed into /dashboard.",
-    retention: "Cleared immediately upon Sign Out or token expiration",
+    storage: "HttpOnly; Secure; SameSite=None Cookie",
+    purpose: "Maintains your authenticated workspace session via a cryptographic server-side session record without exposing tokens to page scripts.",
+    retention: "Cleared immediately upon Sign Out or session expiration",
   },
   {
-    key: "kivora_session_meta",
+    key: "In-Memory Session Context",
     type: "Essential Session Context",
-    storage: "localStorage",
-    purpose: "Caches current organization name, user display name, and RBAC role to render navigation cleanly.",
-    retention: "Cleared upon Sign Out",
+    storage: "Browser Memory (RAM)",
+    purpose: "Holds active organization name, user profile, and RBAC role during navigation without storing raw session tokens in localStorage.",
+    retention: "Cleared on tab close or Sign Out",
   },
   {
     key: "kivora_cookie_notice_v1",

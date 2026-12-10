@@ -25,7 +25,12 @@ import {
   X,
 } from "lucide-react";
 import { BrandLockup } from "@/components/brand/brand-lockup";
-import { apiFetch, clearAuthSession, getStoredSession, getStoredToken } from "@/lib/api";
+import {
+  apiFetch,
+  fetchCurrentSession,
+  getStoredSession,
+  logoutSession,
+} from "@/lib/api";
 import type { NotificationItemOut, SearchResultItem } from "@/lib/types";
 
 interface NavSection {
@@ -93,18 +98,34 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, []);
 
   useEffect(() => {
-    if (!getStoredToken()) {
-      router.replace("/login");
-      return;
+    let active = true;
+    async function verifySession() {
+      const cached = getStoredSession();
+      if (cached && active) {
+        setOrgName(cached.organization.name);
+        setUserName(cached.user.full_name);
+        setUserRole(cached.role);
+      }
+
+      const verified = await fetchCurrentSession();
+      if (!active) return;
+
+      if (!verified) {
+        router.replace("/login");
+        return;
+      }
+
+      setOrgName(verified.organization.name);
+      setUserName(verified.user.full_name);
+      setUserRole(verified.role);
+      setReady(true);
+      void loadNotifications();
     }
-    const session = getStoredSession();
-    if (session) {
-      setOrgName(session.organization.name);
-      setUserName(session.user.full_name);
-      setUserRole(session.role);
-    }
-    setReady(true);
-    loadNotifications();
+
+    void verifySession();
+    return () => {
+      active = false;
+    };
   }, [router, loadNotifications]);
 
   useEffect(() => {
@@ -154,9 +175,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
   }
 
-  function handleSignOut() {
-    clearAuthSession();
-    router.push("/login");
+  async function handleSignOut() {
+    setReady(false);
+    await logoutSession();
+    router.replace("/login");
   }
 
   if (!ready) {

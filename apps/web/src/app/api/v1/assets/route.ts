@@ -1,4 +1,7 @@
+import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { db } from "@db/index.ts";
+import { assets, properties } from "@db/schema.ts";
 import {
   getCurrentContext,
   getOrgPropertyOr404,
@@ -7,7 +10,7 @@ import {
   recordAudit,
   requireRoles,
 } from "@/lib/server/security";
-import { getStore, newId, nowIso, saveStore } from "@/lib/server/store";
+import { newId, toIso } from "@/lib/server/store";
 
 const CreateAssetSchema = z.object({
   property_id: z.string().min(1),
@@ -20,26 +23,41 @@ const CreateAssetSchema = z.object({
   notes: z.string().trim().max(1000).optional().default(""),
 });
 
+function serializeAsset(a: typeof assets.$inferSelect, propertyName: string) {
+  return {
+    id: a.id,
+    organization_id: a.organizationId,
+    property_id: a.propertyId,
+    property_name: propertyName,
+    name: a.name,
+    category: a.category,
+    criticality: a.criticality,
+    status: a.status,
+    location_zone: a.locationZone,
+    last_serviced_at: a.lastServicedAt ?? null,
+    notes: a.notes,
+    created_at: toIso(a.createdAt),
+    updated_at: toIso(a.updatedAt),
+  };
+}
+
 export async function GET(req: Request) {
   try {
-    const ctx = getCurrentContext(req);
+    const ctx = await getCurrentContext(req);
     const url = new URL(req.url);
     const propertyId = url.searchParams.get("property_id");
-    const store = getStore();
-    const propNames = new Map(
-      store.properties
-        .filter((p) => p.organization_id === ctx.organization.id)
-        .map((p) => [p.id, p.name])
-    );
 
-    const rows = store.assets
-      .filter((a) => a.organization_id === ctx.organization.id && (!propertyId || a.property_id === propertyId))
-      .map((a) => ({
-        ...a,
-        property_name: propNames.get(a.property_id) || "Property",
-      }));
+    const [orgProps, rows] = await Promise.all([
+      db
+        .select({ id: properties.id, name: properties.name })
+        .from(properties)
+        .where(eq(properties.organizationId, ctx.organization.id)),
+      db.select().from(assets).where(eq(assets.organizationId, ctx.organization.id)),
+    ]);
 
-    return jsonResponse(rows);
+    const propNames = new Map(orgProps.map((p) => [p.id, p.name]));
+    const filtered = propertyId ? rows.filter((a) => a.propertyId === propertyId) : rows;
+    return jsonResponse(filtered.map((a) => serializeAsset(a, propNames.get(a.propertyId) || "Property")));
   } catch (err) {
     return handleRouteError(err);
   }
@@ -47,33 +65,33 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const ctx = requireRoles(req, "owner", "admin", "manager");
+    const ctx = await requireRoles(req, "owner", "admin", "manager");
     const parsed = CreateAssetSchema.safeParse(await req.json());
     if (!parsed.success) {
       return jsonResponse({ detail: parsed.error.issues[0]?.message || "Invalid asset payload." }, 400);
     }
 
-    const prop = getOrgPropertyOr404(parsed.data.property_id, ctx.organization.id);
-    const store = getStore();
-    const ts = nowIso();
-    const record = {
-      id: newId(),
-      organization_id: ctx.organization.id,
-      property_id: prop.id,
-      name: parsed.data.name,
-      category: parsed.data.category,
-      criticality: parsed.data.criticality,
-      status: parsed.data.status,
-      location_zone: parsed.data.location_zone,
-      last_serviced_at: parsed.data.last_serviced_at,
-      notes: parsed.data.notes,
-      created_at: ts,
-      updated_at: ts,
-    };
-    store.assets.push(record);
-    saveStore();
+    const prop = await getOrgPropertyOr404(parsed.data.property_id, ctx.organization.id);
+    const now = new Date();
+    const [record] = await db
+      .insert(assets)
+      .values({
+        id: newId(),
+        organizationId: ctx.organization.id,
+        propertyId: prop.id,
+        name: parsed.data.name,
+        category: parsed.data.category,
+        criticality: parsed.data.criticality,
+        status: parsed.data.status,
+        locationZone: parsed.data.location_zone,
+        lastServicedAt: parsed.data.last_serviced_at,
+        notes: parsed.data.notes,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .returning();
 
-    recordAudit({
+    await recordAudit({
       organizationId: ctx.organization.id,
       actorUserId: ctx.user.id,
       action: "asset.created",
@@ -83,7 +101,7 @@ export async function POST(req: Request) {
       metadata: { property_id: prop.id, name: record.name },
     });
 
-    return jsonResponse({ ...record, property_name: prop.name }, 201);
+    return jsonResponse(serializeAsset(record, prop.name), 201);
   } catch (err) {
     return handleRouteError(err);
   }

@@ -1,306 +1,26 @@
-import fs from "node:fs";
 import crypto from "node:crypto";
+import { and, desc, eq } from "drizzle-orm";
+import { db } from "@db/index.ts";
+import {
+  assessments,
+  observations,
+  organizationSettings,
+  properties,
+  actions,
+} from "@db/schema.ts";
 import type {
   ActionOut,
-  AssetOut,
-  AuditLogOut,
-  FindingOut,
   ForecastDayPoint,
-  InspectionOut,
   LatestRiskBrief,
-  MaintenanceOut,
-  MemberOut,
   ObservationOut,
   OrganizationSettingsOut,
   PropertyOut,
   RiskAssessmentOut,
 } from "@/lib/types";
 
-export interface UserRecord {
-  id: string;
-  email: string;
-  full_name: string;
-  password_hash: string;
-  is_active: boolean;
-  created_at: string;
-}
-
-export interface OrganizationRecord {
-  id: string;
-  name: string;
-  slug: string;
-  industry: string;
-  country_code: string;
-  currency_code: string;
-  plan_tier: string;
-  created_at: string;
-}
-
-export interface MembershipRecord {
-  id: string;
-  user_id: string;
-  organization_id: string;
-  role: MemberOut["role"];
-  created_at: string;
-}
-
-export interface PropertyRecord {
-  id: string;
-  organization_id: string;
-  name: string;
-  building_type: string;
-  address_line: string;
-  city: string;
-  country: string;
-  latitude: number;
-  longitude: number;
-  floor_area_sqm: number | null;
-  ground_floor_elevation_m: number;
-  has_basement: boolean;
-  roof_type: string;
-  drainage_condition: string;
-  backup_power: boolean;
-  critical_assets: string[];
-  occupants_count: number;
-  notes: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface ObservationRecord extends ObservationOut {
-  assessment_id: string;
-}
-
-export interface AssessmentRecord {
-  id: string;
-  organization_id: string;
-  property_id: string;
-  assessed_at: string;
-  engine_version: string;
-  overall_score: number;
-  overall_tier: string;
-  flood_score: number;
-  flood_tier: string;
-  heat_score: number;
-  heat_tier: string;
-  storm_score: number;
-  storm_tier: string;
-  drought_score: number;
-  drought_tier: string;
-  confidence_level: string;
-  summary: string;
-  uncertainty_notes: string[];
-  forecast_series: ForecastDayPoint[];
-  nearby_context: RiskAssessmentOut["nearby_context"];
-}
-
-export interface ActionRecord {
-  id: string;
-  organization_id: string;
-  property_id: string;
-  assessment_id: string | null;
-  title: string;
-  description: string;
-  hazard_category: string;
-  priority: string;
-  status: string;
-  estimated_cost_min: number;
-  estimated_cost_max: number;
-  currency_code: string;
-  due_date: string | null;
-  assigned_to_user_id: string | null;
-  evidence_notes: string;
-  source_reference: string;
-  completed_at: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface InspectionRecord {
-  id: string;
-  organization_id: string;
-  property_id: string;
-  inspector_user_id: string | null;
-  status: InspectionOut["status"];
-  findings: string;
-  inspected_at: string | null;
-  next_due_at: string | null;
-  created_at: string;
-}
-
-export interface AssetRecord {
-  id: string;
-  organization_id: string;
-  property_id: string;
-  name: string;
-  category: string;
-  criticality: AssetOut["criticality"];
-  status: AssetOut["status"];
-  location_zone: string;
-  last_serviced_at: string | null;
-  notes: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface FindingRecord {
-  id: string;
-  organization_id: string;
-  property_id: string;
-  assessment_id: string | null;
-  title: string;
-  description: string;
-  hazard_category: string;
-  severity: FindingOut["severity"];
-  status: FindingOut["status"];
-  evidence_source: string;
-  linked_action_id: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface MaintenanceRecord {
-  id: string;
-  organization_id: string;
-  property_id: string;
-  asset_id: string | null;
-  title: string;
-  interval_days: number;
-  status: MaintenanceOut["status"];
-  assigned_to_name: string;
-  due_at: string;
-  completed_at: string | null;
-  notes: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface OrganizationSettingsRecord {
-  organization_id: string;
-  timezone: string;
-  measurement_system: "metric" | "imperial";
-  retention_days: number;
-  email_alerts_enabled: boolean;
-  inspection_reminder_days: number;
-  updated_at: string;
-}
-
-export interface NotificationReadRecord {
-  organization_id: string;
-  user_id: string;
-  read_ids: string[];
-}
-
-export interface ContactInquiryRecord {
-  id: string;
-  inquiry_type: "general" | "business" | "partnership" | "support";
-  full_name: string;
-  email: string;
-  organization: string;
-  subject: string;
-  message: string;
-  consent_accepted: boolean;
-  ip_address: string;
-  created_at: string;
-}
-
-export interface DemoRequestRecord {
-  id: string;
-  full_name: string;
-  work_email: string;
-  organization_name: string;
-  role_title: string;
-  organization_type: string;
-  property_count_range: string;
-  primary_use_case: string;
-  country_region: string;
-  notes: string;
-  consent_accepted: boolean;
-  ip_address: string;
-  created_at: string;
-}
-
-export interface AuditLogRecord extends AuditLogOut {
-  organization_id: string | null;
-}
-
-export interface KivoraStore {
-  users: UserRecord[];
-  organizations: OrganizationRecord[];
-  memberships: MembershipRecord[];
-  properties: PropertyRecord[];
-  assessments: AssessmentRecord[];
-  observations: ObservationRecord[];
-  actions: ActionRecord[];
-  inspections: InspectionRecord[];
-  assets: AssetRecord[];
-  findings: FindingRecord[];
-  maintenanceRecords: MaintenanceRecord[];
-  organizationSettings: OrganizationSettingsRecord[];
-  notificationReads: NotificationReadRecord[];
-  contactInquiries: ContactInquiryRecord[];
-  demoRequests: DemoRequestRecord[];
-  auditLogs: AuditLogRecord[];
-}
-
-const STORE_PATH = "/tmp/kivora-store.json";
-
-declare global {
-  var __kivoraStore: KivoraStore | undefined;
-}
-
-function createEmptyStore(): KivoraStore {
-  return {
-    users: [],
-    organizations: [],
-    memberships: [],
-    properties: [],
-    assessments: [],
-    observations: [],
-    actions: [],
-    inspections: [],
-    assets: [],
-    findings: [],
-    maintenanceRecords: [],
-    organizationSettings: [],
-    notificationReads: [],
-    contactInquiries: [],
-    demoRequests: [],
-    auditLogs: [],
-  };
-}
-
-function loadInitialStore(): KivoraStore {
-  try {
-    if (fs.existsSync(STORE_PATH)) {
-      const raw = fs.readFileSync(STORE_PATH, "utf-8");
-      const parsed = JSON.parse(raw) as Partial<KivoraStore>;
-      return {
-        ...createEmptyStore(),
-        ...parsed,
-      };
-    }
-  } catch {
-    // Fall back to fresh in-memory store if temp snapshot cannot be read.
-  }
-  return createEmptyStore();
-}
-
-export function getStore(): KivoraStore {
-  if (!globalThis.__kivoraStore) {
-    globalThis.__kivoraStore = loadInitialStore();
-  }
-  return globalThis.__kivoraStore;
-}
-
-export function saveStore(): void {
-  const store = getStore();
-  try {
-    fs.writeFileSync(STORE_PATH, JSON.stringify(store), "utf-8");
-  } catch {
-    // Non-fatal in ephemeral containers; in-memory globalThis.__kivoraStore remains authoritative.
-  }
-}
+export const ASSESSMENT_DISCLAIMER =
+  "Analytical environmental indicators only. Not a replacement for official " +
+  "government emergency warnings or licensed engineering surveys.";
 
 export function newId(): string {
   return crypto.randomUUID();
@@ -310,96 +30,229 @@ export function nowIso(): string {
   return new Date().toISOString();
 }
 
-export const ASSESSMENT_DISCLAIMER =
-  "Analytical environmental indicators only. Not a replacement for official " +
-  "government emergency warnings or licensed engineering surveys.";
-
-export function getLatestAssessmentForProperty(
-  store: KivoraStore,
-  propertyId: string
-): AssessmentRecord | null {
-  const matches = store.assessments
-    .filter((a) => a.property_id === propertyId)
-    .sort((a, b) => b.assessed_at.localeCompare(a.assessed_at));
-  return matches[0] ?? null;
+export function toIso(value: Date | string | null | undefined): string {
+  if (!value) return nowIso();
+  return value instanceof Date ? value.toISOString() : value;
 }
 
-export function serializeProperty(store: KivoraStore, prop: PropertyRecord): PropertyOut {
-  const latest = getLatestAssessmentForProperty(store, prop.id);
-  const propActions = store.actions.filter((a) => a.property_id === prop.id);
+export function toNullableIso(value: Date | string | null | undefined): string | null {
+  if (!value) return null;
+  return value instanceof Date ? value.toISOString() : value;
+}
+
+export function slugifyOrgName(name: string): string {
+  const base =
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "org";
+  return `${base.slice(0, 48)}-${crypto.randomBytes(3).toString("hex")}`;
+}
+
+export type DbUser = typeof import("@db/schema.ts").users.$inferSelect;
+export type DbOrganization = typeof import("@db/schema.ts").organizations.$inferSelect;
+export type DbMembership = typeof import("@db/schema.ts").memberships.$inferSelect;
+export type DbProperty = typeof properties.$inferSelect;
+export type DbAssessment = typeof assessments.$inferSelect;
+export type DbObservation = typeof observations.$inferSelect;
+export type DbAction = typeof actions.$inferSelect;
+export type ObservationRecord = ObservationOut & { assessment_id?: string };
+
+export async function getLatestAssessmentForProperty(
+  propertyId: string
+): Promise<DbAssessment | null> {
+  const rows = await db
+    .select()
+    .from(assessments)
+    .where(eq(assessments.propertyId, propertyId))
+    .orderBy(desc(assessments.assessedAt))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export function serializePropertyRow(
+  prop: DbProperty,
+  latest: DbAssessment | null,
+  propActions: Pick<DbAction, "status">[]
+): PropertyOut {
   const openCount = propActions.filter((a) => a.status !== "completed").length;
   const doneCount = propActions.filter((a) => a.status === "completed").length;
 
   const brief: LatestRiskBrief | null = latest
     ? {
         id: latest.id,
-        assessed_at: latest.assessed_at,
-        overall_score: latest.overall_score,
-        overall_tier: latest.overall_tier,
-        flood_score: latest.flood_score,
-        heat_score: latest.heat_score,
-        storm_score: latest.storm_score,
-        drought_score: latest.drought_score,
-        flood_tier: latest.flood_tier,
-        heat_tier: latest.heat_tier,
-        storm_tier: latest.storm_tier,
-        drought_tier: latest.drought_tier,
-        confidence_level: latest.confidence_level,
+        assessed_at: toIso(latest.assessedAt),
+        overall_score: latest.overallScore,
+        overall_tier: latest.overallTier,
+        flood_score: latest.floodScore,
+        heat_score: latest.heatScore,
+        storm_score: latest.stormScore,
+        drought_score: latest.droughtScore,
+        flood_tier: latest.floodTier,
+        heat_tier: latest.heatTier,
+        storm_tier: latest.stormTier,
+        drought_tier: latest.droughtTier,
+        confidence_level: latest.confidenceLevel,
       }
     : null;
 
   return {
-    ...prop,
+    id: prop.id,
+    organization_id: prop.organizationId,
+    name: prop.name,
+    building_type: prop.buildingType,
+    address_line: prop.addressLine,
+    city: prop.city,
+    country: prop.country,
+    latitude: prop.latitude,
+    longitude: prop.longitude,
+    floor_area_sqm: prop.floorAreaSqm ?? null,
+    ground_floor_elevation_m: prop.groundFloorElevationM,
+    has_basement: prop.hasBasement,
+    roof_type: prop.roofType,
+    drainage_condition: prop.drainageCondition,
+    backup_power: prop.backupPower,
+    critical_assets: prop.criticalAssets || [],
+    occupants_count: prop.occupantsCount,
+    notes: prop.notes,
+    created_at: toIso(prop.createdAt),
+    updated_at: toIso(prop.updatedAt),
     latest_assessment: brief,
     open_actions_count: openCount,
     completed_actions_count: doneCount,
   };
 }
 
-export function serializeAssessment(
-  store: KivoraStore,
-  assessment: AssessmentRecord
-): RiskAssessmentOut {
-  const observations = store.observations
-    .filter((o) => o.assessment_id === assessment.id)
-    .map(({ assessment_id: _aid, ...obs }) => obs);
-
+export function serializeObservationRow(row: DbObservation): ObservationOut {
   return {
-    ...assessment,
-    observations,
+    id: row.id,
+    provider_name: row.providerName,
+    provider_url: row.providerUrl,
+    license: row.license,
+    data_category: row.dataCategory,
+    metric_name: row.metricName,
+    metric_value: row.metricValue,
+    metric_unit: row.metricUnit,
+    observed_at: row.observedAt,
+    fetched_at: row.fetchedAt,
+    quality_status: row.qualityStatus,
+    raw_notes: row.rawNotes,
+  };
+}
+
+export function serializeAssessmentRow(
+  assessment: DbAssessment,
+  obsRows: DbObservation[]
+): RiskAssessmentOut {
+  return {
+    id: assessment.id,
+    organization_id: assessment.organizationId,
+    property_id: assessment.propertyId,
+    assessed_at: toIso(assessment.assessedAt),
+    engine_version: assessment.engineVersion,
+    overall_score: assessment.overallScore,
+    overall_tier: assessment.overallTier,
+    flood_score: assessment.floodScore,
+    flood_tier: assessment.floodTier,
+    heat_score: assessment.heatScore,
+    heat_tier: assessment.heatTier,
+    storm_score: assessment.stormScore,
+    storm_tier: assessment.stormTier,
+    drought_score: assessment.droughtScore,
+    drought_tier: assessment.droughtTier,
+    confidence_level: assessment.confidenceLevel,
+    summary: assessment.summary,
+    uncertainty_notes: assessment.uncertaintyNotes || [],
+    forecast_series: (assessment.forecastSeries || []) as ForecastDayPoint[],
+    nearby_context: assessment.nearbyContext || { status: "ok" },
+    observations: obsRows.map(serializeObservationRow),
     disclaimer: ASSESSMENT_DISCLAIMER,
   };
 }
 
-export function getOrCreateOrgSettings(
-  store: KivoraStore,
-  org: OrganizationRecord
-): OrganizationSettingsOut {
-  let settings = store.organizationSettings.find((s) => s.organization_id === org.id);
+export function serializeActionRow(item: DbAction, propertyName: string): ActionOut {
+  return {
+    id: item.id,
+    organization_id: item.organizationId,
+    property_id: item.propertyId,
+    property_name: propertyName,
+    assessment_id: item.assessmentId ?? null,
+    title: item.title,
+    description: item.description,
+    hazard_category: item.hazardCategory,
+    priority: item.priority,
+    status: item.status,
+    estimated_cost_min: item.estimatedCostMin,
+    estimated_cost_max: item.estimatedCostMax,
+    currency_code: item.currencyCode,
+    due_date: item.dueDate ?? null,
+    assigned_to_user_id: item.assignedToUserId ?? null,
+    evidence_notes: item.evidenceNotes,
+    source_reference: item.sourceReference,
+    completed_at: toNullableIso(item.completedAt),
+    created_at: toIso(item.createdAt),
+    updated_at: toIso(item.updatedAt),
+  };
+}
+
+export async function getOrCreateOrgSettings(
+  org: DbOrganization
+): Promise<OrganizationSettingsOut> {
+  const existing = await db
+    .select()
+    .from(organizationSettings)
+    .where(eq(organizationSettings.organizationId, org.id))
+    .limit(1);
+
+  let settings = existing[0];
   if (!settings) {
-    settings = {
-      organization_id: org.id,
-      timezone: "UTC",
-      measurement_system: "metric",
-      retention_days: 730,
-      email_alerts_enabled: true,
-      inspection_reminder_days: 14,
-      updated_at: nowIso(),
-    };
-    store.organizationSettings.push(settings);
-    saveStore();
+    const inserted = await db
+      .insert(organizationSettings)
+      .values({
+        organizationId: org.id,
+        timezone: "UTC",
+        measurementSystem: "metric",
+        retentionDays: 730,
+        emailAlertsEnabled: true,
+        inspectionReminderDays: 14,
+        updatedAt: new Date(),
+      })
+      .onConflictDoNothing()
+      .returning();
+    settings =
+      inserted[0] ??
+      (
+        await db
+          .select()
+          .from(organizationSettings)
+          .where(eq(organizationSettings.organizationId, org.id))
+          .limit(1)
+      )[0];
   }
+
   return {
     organization_id: org.id,
     name: org.name,
     industry: org.industry,
-    country_code: org.country_code,
-    currency_code: org.currency_code,
+    country_code: org.countryCode,
+    currency_code: org.currencyCode,
     timezone: settings.timezone,
-    measurement_system: settings.measurement_system,
-    retention_days: settings.retention_days,
-    email_alerts_enabled: settings.email_alerts_enabled,
-    inspection_reminder_days: settings.inspection_reminder_days,
-    updated_at: settings.updated_at,
+    measurement_system: settings.measurementSystem as "metric" | "imperial",
+    retention_days: settings.retentionDays,
+    email_alerts_enabled: settings.emailAlertsEnabled,
+    inspection_reminder_days: settings.inspectionReminderDays,
+    updated_at: toIso(settings.updatedAt),
   };
+}
+
+export async function getPropertyByIdForOrg(
+  propertyId: string,
+  organizationId: string
+): Promise<DbProperty | null> {
+  const rows = await db
+    .select()
+    .from(properties)
+    .where(and(eq(properties.id, propertyId), eq(properties.organizationId, organizationId)))
+    .limit(1);
+  return rows[0] ?? null;
 }

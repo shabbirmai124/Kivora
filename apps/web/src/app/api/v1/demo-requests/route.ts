@@ -1,6 +1,14 @@
 import { z } from "zod";
-import { enforceRateLimit, getClientIp, handleRouteError, jsonResponse, recordAudit } from "@/lib/server/security";
-import { getStore, newId, nowIso, saveStore } from "@/lib/server/store";
+import { db } from "@db/index.ts";
+import { demoRequests } from "@db/schema.ts";
+import {
+  enforceRateLimit,
+  getClientIp,
+  handleRouteError,
+  jsonResponse,
+  recordAudit,
+} from "@/lib/server/security";
+import { newId, toIso } from "@/lib/server/store";
 
 const DemoRequestSchema = z.object({
   full_name: z.string().trim().min(2, "Full name is required.").max(120),
@@ -29,17 +37,25 @@ export async function POST(req: Request) {
       );
     }
 
-    const store = getStore();
-    const record = {
-      id: newId(),
-      ...parsed.data,
-      ip_address: getClientIp(req),
-      created_at: nowIso(),
-    };
-    store.demoRequests.push(record);
-    saveStore();
+    const [record] = await db
+      .insert(demoRequests)
+      .values({
+        id: newId(),
+        fullName: parsed.data.full_name,
+        workEmail: parsed.data.work_email,
+        organizationName: parsed.data.organization_name,
+        roleTitle: parsed.data.role_title,
+        organizationType: parsed.data.organization_type,
+        propertyCountRange: parsed.data.property_count_range,
+        primaryUseCase: parsed.data.primary_use_case,
+        countryRegion: parsed.data.country_region,
+        notes: parsed.data.notes,
+        consentAccepted: parsed.data.consent_accepted,
+        ipAddress: getClientIp(req),
+      })
+      .returning();
 
-    recordAudit({
+    await recordAudit({
       organizationId: null,
       actorUserId: null,
       action: "public.demo_requested",
@@ -47,8 +63,8 @@ export async function POST(req: Request) {
       resourceId: record.id,
       req,
       metadata: {
-        organization_type: record.organization_type,
-        property_count_range: record.property_count_range,
+        organization_type: record.organizationType,
+        property_count_range: record.propertyCountRange,
       },
     });
 
@@ -56,8 +72,9 @@ export async function POST(req: Request) {
       {
         reference_id: record.id,
         status: "received",
-        created_at: record.created_at,
-        message: "Your demonstration request has been recorded. Our team will follow up with scheduling options.",
+        created_at: toIso(record.createdAt),
+        message:
+          "Your demonstration request has been recorded. Our team will follow up with scheduling options.",
       },
       201
     );

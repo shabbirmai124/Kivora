@@ -1,13 +1,17 @@
+import { and, eq } from "drizzle-orm";
+import { db } from "@db/index.ts";
+import { memberships, organizations, users } from "@db/schema.ts";
+import type { MemberOut } from "@/lib/types";
 import {
   ApiRouteError,
-  createAccessToken,
+  authJsonResponse,
+  createServerSession,
   enforceRateLimit,
   handleRouteError,
-  jsonResponse,
   recordAudit,
+  serializeOrganizationSummary,
   verifyPassword,
 } from "@/lib/server/security";
-import { getStore } from "@/lib/server/store";
 
 export async function POST(req: Request) {
   try {
@@ -16,30 +20,80 @@ export async function POST(req: Request) {
     const email = String(body.email || "").toLowerCase().trim();
     const password = String(body.password || "");
 
-    const store = getStore();
-    const user = store.users.find((u) => u.email === email && u.is_active);
-    if (!user || !verifyPassword(password, user.password_hash)) {
-      recordAudit({
+    if (!email || !password) {
+      throw new ApiRouteError(422, "Email and password are required.");
+    }
+
+    const userRows = await db
+      .select()
+      .from(users)
+      .where(and(eq(users.email, email), eq(users.isActive, true)))
+      .limit(1);
+    const user = userRows[0];
+
+    if (!user) {
+      await recordAudit({
         organizationId: null,
-        actorUserId: user?.id ?? null,
+        actorUserId: null,
         action: "user.login_failed",
         resourceType: "user",
         resourceId: email,
         req,
       });
-      throw new ApiRouteError(401, "Invalid email or password.");
+      throw new ApiRouteError(
+        401,
+        "No matching account found. Check your email or create a new organization workspace first."
+      );
     }
 
-    const membership = store.memberships.find((m) => m.user_id === user.id);
+    if (!user.passwordHash) {
+      await recordAudit({
+        organizationId: null,
+        actorUserId: user.id,
+        action: "user.login_failed",
+        resourceType: "user",
+        resourceId: email,
+        req,
+      });
+      throw new ApiRouteError(
+        401,
+        "This email is linked to Google Sign-In. Click 'Continue with Google' above to sign in."
+      );
+    }
+
+    if (!verifyPassword(password, user.passwordHash)) {
+      await recordAudit({
+        organizationId: null,
+        actorUserId: user.id,
+        action: "user.login_failed",
+        resourceType: "user",
+        resourceId: email,
+        req,
+      });
+      throw new ApiRouteError(401, "Incorrect password. Please check your password and try again.");
+    }
+
+    const memRows = await db
+      .select()
+      .from(memberships)
+      .where(eq(memberships.userId, user.id))
+      .limit(1);
+    const membership = memRows[0];
     if (!membership) {
       throw new ApiRouteError(403, "No organization attached to account.");
     }
-    const org = store.organizations.find((o) => o.id === membership.organization_id);
+
+    const orgRows = await db
+      .select()
+      .from(organizations)
+      .where(eq(organizations.id, membership.organizationId))
+      .limit(1);
+    const org = orgRows[0];
     if (!org) {
       throw new ApiRouteError(404, "Organization not found.");
     }
 
-    recordAudit({
+    await recordAudit({
       organizationId: org.id,
       actorUserId: user.id,
       action: "user.logged_in",
@@ -48,27 +102,23 @@ export async function POST(req: Request) {
       req,
     });
 
-    const access_token = createAccessToken({
-      subject: user.id,
+    const role = membership.role as MemberOut["role"];
+    const access_token = await createServerSession({
+      userId: user.id,
       orgId: org.id,
-      role: membership.role,
+      role,
     });
 
-    return jsonResponse({
-      access_token,
-      token_type: "bearer",
-      role: membership.role,
-      user: { id: user.id, email: user.email, full_name: user.full_name },
-      organization: {
-        id: org.id,
-        name: org.name,
-        slug: org.slug,
-        industry: org.industry,
-        country_code: org.country_code,
-        currency_code: org.currency_code,
-        plan_tier: org.plan_tier,
+    return authJsonResponse(
+      {
+        access_token,
+        token_type: "bearer",
+        role,
+        user: { id: user.id, email: user.email, full_name: user.fullName },
+        organization: serializeOrganizationSummary(org),
       },
-    });
+      access_token
+    );
   } catch (err) {
     return handleRouteError(err);
   }

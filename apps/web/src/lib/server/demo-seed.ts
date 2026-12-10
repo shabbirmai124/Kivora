@@ -1,10 +1,29 @@
+import { eq } from "drizzle-orm";
+import { db } from "@db/index.ts";
+import {
+  actions,
+  assessments,
+  assets,
+  findings,
+  inspections,
+  maintenanceRecords,
+  memberships,
+  observations,
+  organizations,
+  properties,
+  users,
+} from "@db/schema.ts";
 import { hashPassword } from "./security";
-import { getStore, newId, nowIso, saveStore } from "./store";
+import { newId, slugifyOrgName } from "./store";
 
 export const DEMO_EMAIL = "demo@kivora.example";
 
+function daysOffsetDate(days: number): Date {
+  return new Date(Date.now() + days * 86400_000);
+}
+
 function isoDaysOffset(days: number): string {
-  return new Date(Date.now() + days * 86400_000).toISOString();
+  return daysOffsetDate(days).toISOString();
 }
 
 function makeForecastSeries(baseTemp: number, basePrecip: number, baseWind: number) {
@@ -20,159 +39,174 @@ function makeForecastSeries(baseTemp: number, basePrecip: number, baseWind: numb
   });
 }
 
-export function ensureDemoWorkspace() {
-  const store = getStore();
-  let user = store.users.find((u) => u.email === DEMO_EMAIL);
-  if (user) {
-    const membership = store.memberships.find((m) => m.user_id === user!.id);
-    const org = membership
-      ? store.organizations.find((o) => o.id === membership.organization_id)
-      : undefined;
-    if (membership && org) {
-      return { user, membership, org };
+export async function ensureDemoWorkspace() {
+  const existingUserRows = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, DEMO_EMAIL))
+    .limit(1);
+
+  if (existingUserRows[0]) {
+    const user = existingUserRows[0];
+    const memRows = await db
+      .select()
+      .from(memberships)
+      .where(eq(memberships.userId, user.id))
+      .limit(1);
+    if (memRows[0]) {
+      const orgRows = await db
+        .select()
+        .from(organizations)
+        .where(eq(organizations.id, memRows[0].organizationId))
+        .limit(1);
+      if (orgRows[0]) {
+        return { user, membership: memRows[0], org: orgRows[0] };
+      }
     }
   }
 
-  const now = nowIso();
+  const now = new Date();
+  const nowStr = now.toISOString();
   const userId = newId();
   const orgId = newId();
   const membershipId = newId();
 
-  user = {
-    id: userId,
-    email: DEMO_EMAIL,
-    full_name: "Amina Rahman",
-    password_hash: hashPassword("KivoraDemoPass2026!"),
-    is_active: true,
-    created_at: now,
-  };
+  const [user] = await db
+    .insert(users)
+    .values({
+      id: userId,
+      email: DEMO_EMAIL,
+      fullName: "Amina Rahman",
+      passwordHash: hashPassword("KivoraDemoPass2026!"),
+      isActive: true,
+    })
+    .returning();
 
-  const org = {
-    id: orgId,
-    name: "Delta Cold Storage & Logistics (Demo)",
-    slug: `delta-cold-demo-${orgId.slice(0, 6)}`,
-    industry: "logistics",
-    country_code: "BD",
-    currency_code: "USD",
-    plan_tier: "pilot",
-    created_at: now,
-  };
+  const [org] = await db
+    .insert(organizations)
+    .values({
+      id: orgId,
+      name: "Delta Cold Storage & Logistics (Demo)",
+      slug: slugifyOrgName("Delta Cold Storage Demo"),
+      industry: "logistics",
+      countryCode: "BD",
+      currencyCode: "USD",
+      planTier: "pilot",
+    })
+    .returning();
 
-  const membership = {
-    id: membershipId,
-    user_id: userId,
-    organization_id: orgId,
-    role: "owner" as const,
-    created_at: now,
-  };
-
-  store.users.push(user);
-  store.organizations.push(org);
-  store.memberships.push(membership);
+  const [membership] = await db
+    .insert(memberships)
+    .values({
+      id: membershipId,
+      userId,
+      organizationId: orgId,
+      role: "owner",
+    })
+    .returning();
 
   const prop1Id = newId();
   const prop2Id = newId();
   const prop3Id = newId();
 
-  const properties = [
+  await db.insert(properties).values([
     {
       id: prop1Id,
-      organization_id: orgId,
+      organizationId: orgId,
       name: "Dhaka Central Cold Hub",
-      building_type: "warehouse",
-      address_line: "14 Tejgaon Industrial Zone",
+      buildingType: "warehouse",
+      addressLine: "14 Tejgaon Industrial Zone",
       city: "Dhaka",
       country: "Bangladesh",
       latitude: 23.7644,
       longitude: 90.4023,
-      floor_area_sqm: 4200,
-      ground_floor_elevation_m: 0.4,
-      has_basement: false,
-      roof_type: "metal_uninsulated",
-      drainage_condition: "poor",
-      backup_power: true,
-      critical_assets: ["cold_storage", "electrical_panels", "ground_inventory"],
-      occupants_count: 68,
+      floorAreaSqm: 4200,
+      groundFloorElevationM: 0.4,
+      hasBasement: false,
+      roofType: "metal_uninsulated",
+      drainageCondition: "poor",
+      backupPower: true,
+      criticalAssets: ["cold_storage", "electrical_panels", "ground_inventory"],
+      occupantsCount: 68,
       notes: "Primary regional cold-chain facility near low-lying stormwater trunk.",
-      created_at: isoDaysOffset(-30),
-      updated_at: isoDaysOffset(-1),
+      createdAt: daysOffsetDate(-30),
+      updatedAt: daysOffsetDate(-1),
     },
     {
       id: prop2Id,
-      organization_id: orgId,
+      organizationId: orgId,
       name: "Rotterdam Maasvlakte Depot",
-      building_type: "warehouse",
-      address_line: "Havennummer 8240",
+      buildingType: "warehouse",
+      addressLine: "Havennummer 8240",
       city: "Rotterdam",
       country: "Netherlands",
       latitude: 51.9583,
       longitude: 4.0342,
-      floor_area_sqm: 7800,
-      ground_floor_elevation_m: 2.8,
-      has_basement: false,
-      roof_type: "metal_insulated",
-      drainage_condition: "good",
-      backup_power: true,
-      critical_assets: ["server_room", "electrical_panels"],
-      occupants_count: 92,
+      floorAreaSqm: 7800,
+      groundFloorElevationM: 2.8,
+      hasBasement: false,
+      roofType: "metal_insulated",
+      drainageCondition: "good",
+      backupPower: true,
+      criticalAssets: ["server_room", "electrical_panels"],
+      occupantsCount: 92,
       notes: "Coastal port cross-dock subject to North Sea autumn wind gusts.",
-      created_at: isoDaysOffset(-25),
-      updated_at: isoDaysOffset(-2),
+      createdAt: daysOffsetDate(-25),
+      updatedAt: daysOffsetDate(-2),
     },
     {
       id: prop3Id,
-      organization_id: orgId,
+      organizationId: orgId,
       name: "Houston Gulf Logistics Annex",
-      building_type: "factory",
-      address_line: "1420 Ship Channel Blvd",
+      buildingType: "factory",
+      addressLine: "1420 Ship Channel Blvd",
       city: "Houston",
       country: "United States",
       latitude: 29.7405,
       longitude: -95.2177,
-      floor_area_sqm: 5600,
-      ground_floor_elevation_m: 1.1,
-      has_basement: true,
-      roof_type: "flat_membrane",
-      drainage_condition: "fair",
-      backup_power: false,
-      critical_assets: ["machinery", "water_supply", "electrical_panels"],
-      occupants_count: 54,
+      floorAreaSqm: 5600,
+      groundFloorElevationM: 1.1,
+      hasBasement: true,
+      roofType: "flat_membrane",
+      drainageCondition: "fair",
+      backupPower: false,
+      criticalAssets: ["machinery", "water_supply", "electrical_panels"],
+      occupantsCount: 54,
       notes: "Backup power upgrade pending; summer cooling demand peaks above 37 C.",
-      created_at: isoDaysOffset(-18),
-      updated_at: isoDaysOffset(-1),
+      createdAt: daysOffsetDate(-18),
+      updatedAt: daysOffsetDate(-1),
     },
-  ];
-  store.properties.push(...properties);
+  ]);
 
   const a1Id = newId();
   const a2Id = newId();
   const a3Id = newId();
 
-  const assessments = [
+  await db.insert(assessments).values([
     {
       id: a1Id,
-      organization_id: orgId,
-      property_id: prop1Id,
-      assessed_at: isoDaysOffset(-1),
-      engine_version: "kivora-engine-v0.1",
-      overall_score: 68.4,
-      overall_tier: "elevated",
-      flood_score: 76.2,
-      flood_tier: "high",
-      heat_score: 71.8,
-      heat_tier: "elevated",
-      storm_score: 48.0,
-      storm_tier: "moderate",
-      drought_score: 29.5,
-      drought_tier: "low",
-      confidence_level: "high",
+      organizationId: orgId,
+      propertyId: prop1Id,
+      assessedAt: daysOffsetDate(-1),
+      engineVersion: "kivora-engine-v0.1",
+      overallScore: 68.4,
+      overallTier: "elevated",
+      floodScore: 76.2,
+      floodTier: "high",
+      heatScore: 71.8,
+      heatTier: "elevated",
+      stormScore: 48.0,
+      stormTier: "moderate",
+      droughtScore: 29.5,
+      droughtTier: "low",
+      confidenceLevel: "high",
       summary:
         "Elevated overall exposure (68.4/100) driven by low ground-floor elevation (0.4m), poor site drainage, and forecast heavy precipitation alongside uninsulated metal roofing.",
-      uncertainty_notes: [
+      uncertaintyNotes: [
         "Municipal stormwater trunk geometry is not included in regional Open-Meteo/GloFAS cells.",
       ],
-      forecast_series: makeForecastSeries(34.5, 18.2, 38),
-      nearby_context: {
+      forecastSeries: makeForecastSeries(34.5, 18.2, 38),
+      nearbyContext: {
         status: "ok",
         provider: "OpenStreetMap Overpass",
         license: "ODbL",
@@ -182,26 +216,26 @@ export function ensureDemoWorkspace() {
     },
     {
       id: a2Id,
-      organization_id: orgId,
-      property_id: prop2Id,
-      assessed_at: isoDaysOffset(-2),
-      engine_version: "kivora-engine-v0.1",
-      overall_score: 42.1,
-      overall_tier: "moderate",
-      flood_score: 34.0,
-      flood_tier: "moderate",
-      heat_score: 22.4,
-      heat_tier: "low",
-      storm_score: 66.5,
-      storm_tier: "elevated",
-      drought_score: 18.0,
-      drought_tier: "low",
-      confidence_level: "high",
+      organizationId: orgId,
+      propertyId: prop2Id,
+      assessedAt: daysOffsetDate(-2),
+      engineVersion: "kivora-engine-v0.1",
+      overallScore: 42.1,
+      overallTier: "moderate",
+      floodScore: 34.0,
+      floodTier: "moderate",
+      heatScore: 22.4,
+      heatTier: "low",
+      stormScore: 66.5,
+      stormTier: "elevated",
+      droughtScore: 18.0,
+      droughtTier: "low",
+      confidenceLevel: "high",
       summary:
         "Moderate overall exposure (42.1/100). Elevated coastal wind-gust corridor balanced by 2.8m grade elevation, good drainage, and backup power.",
-      uncertainty_notes: [],
-      forecast_series: makeForecastSeries(17.5, 4.6, 62),
-      nearby_context: {
+      uncertaintyNotes: [],
+      forecastSeries: makeForecastSeries(17.5, 4.6, 62),
+      nearbyContext: {
         status: "ok",
         provider: "OpenStreetMap Overpass",
         license: "ODbL",
@@ -211,26 +245,26 @@ export function ensureDemoWorkspace() {
     },
     {
       id: a3Id,
-      organization_id: orgId,
-      property_id: prop3Id,
-      assessed_at: isoDaysOffset(-1),
-      engine_version: "kivora-engine-v0.1",
-      overall_score: 63.8,
-      overall_tier: "elevated",
-      flood_score: 59.0,
-      flood_tier: "elevated",
-      heat_score: 78.4,
-      heat_tier: "high",
-      storm_score: 55.2,
-      storm_tier: "elevated",
-      drought_score: 41.0,
-      drought_tier: "moderate",
-      confidence_level: "high",
+      organizationId: orgId,
+      propertyId: prop3Id,
+      assessedAt: daysOffsetDate(-1),
+      engineVersion: "kivora-engine-v0.1",
+      overallScore: 63.8,
+      overallTier: "elevated",
+      floodScore: 59.0,
+      floodTier: "elevated",
+      heatScore: 78.4,
+      heatTier: "high",
+      stormScore: 55.2,
+      stormTier: "elevated",
+      droughtScore: 41.0,
+      droughtTier: "moderate",
+      confidenceLevel: "high",
       summary:
         "Elevated overall exposure (63.8/100) driven by high extreme-heat stress, sub-grade basement level, and absence of standby generator capacity.",
-      uncertainty_notes: [],
-      forecast_series: makeForecastSeries(37.2, 6.4, 49),
-      nearby_context: {
+      uncertaintyNotes: [],
+      forecastSeries: makeForecastSeries(37.2, 6.4, 49),
+      nearbyContext: {
         status: "ok",
         provider: "OpenStreetMap Overpass",
         license: "ODbL",
@@ -238,301 +272,297 @@ export function ensureDemoWorkspace() {
         waterways_1500m: 2,
       },
     },
-  ];
-  store.assessments.push(...assessments);
+  ]);
 
-  const obsRows = [
+  await db.insert(observations).values([
     {
       id: newId(),
-      assessment_id: a1Id,
-      provider_name: "Open-Meteo Weather Forecast",
-      provider_url: "https://api.open-meteo.com/v1/forecast",
+      assessmentId: a1Id,
+      providerName: "Open-Meteo Weather Forecast",
+      providerUrl: "https://api.open-meteo.com/v1/forecast",
       license: "CC BY 4.0 (Open-Meteo)",
-      data_category: "forecast",
-      metric_name: "forecast_7d_precipitation_mm",
-      metric_value: 112.4,
-      metric_unit: "mm",
-      observed_at: now,
-      fetched_at: now,
-      quality_status: "ok",
-      raw_notes: "7-day cumulative forecast precipitation",
+      dataCategory: "forecast",
+      metricName: "forecast_7d_precipitation_mm",
+      metricValue: 112.4,
+      metricUnit: "mm",
+      observedAt: nowStr,
+      fetchedAt: nowStr,
+      qualityStatus: "ok",
+      rawNotes: "7-day cumulative forecast precipitation",
     },
     {
       id: newId(),
-      assessment_id: a1Id,
-      provider_name: "Open-Meteo GloFAS Flood API",
-      provider_url: "https://flood-api.open-meteo.com/v1/flood",
+      assessmentId: a1Id,
+      providerName: "Open-Meteo GloFAS Flood API",
+      providerUrl: "https://flood-api.open-meteo.com/v1/flood",
       license: "CC BY 4.0 (Open-Meteo)",
-      data_category: "modeled_indicator",
-      metric_name: "glofas_peak_river_discharge_m3s",
-      metric_value: 418.6,
-      metric_unit: "m³/s",
-      observed_at: now,
-      fetched_at: now,
-      quality_status: "ok",
-      raw_notes: "GloFAS 7-day peak modeled river discharge",
+      dataCategory: "modeled_indicator",
+      metricName: "glofas_peak_river_discharge_m3s",
+      metricValue: 418.6,
+      metricUnit: "m³/s",
+      observedAt: nowStr,
+      fetchedAt: nowStr,
+      qualityStatus: "ok",
+      rawNotes: "GloFAS 7-day peak modeled river discharge",
     },
     {
       id: newId(),
-      assessment_id: a2Id,
-      provider_name: "Open-Meteo Weather Forecast",
-      provider_url: "https://api.open-meteo.com/v1/forecast",
+      assessmentId: a2Id,
+      providerName: "Open-Meteo Weather Forecast",
+      providerUrl: "https://api.open-meteo.com/v1/forecast",
       license: "CC BY 4.0 (Open-Meteo)",
-      data_category: "forecast",
-      metric_name: "forecast_peak_wind_gust_kmh",
-      metric_value: 74.2,
-      metric_unit: "km/h",
-      observed_at: now,
-      fetched_at: now,
-      quality_status: "ok",
-      raw_notes: "Peak 7-day 10m wind gusts",
+      dataCategory: "forecast",
+      metricName: "forecast_peak_wind_gust_kmh",
+      metricValue: 74.2,
+      metricUnit: "km/h",
+      observedAt: nowStr,
+      fetchedAt: nowStr,
+      qualityStatus: "ok",
+      rawNotes: "Peak 7-day 10m wind gusts",
     },
     {
       id: newId(),
-      assessment_id: a3Id,
-      provider_name: "Open-Meteo Weather Forecast",
-      provider_url: "https://api.open-meteo.com/v1/forecast",
+      assessmentId: a3Id,
+      providerName: "Open-Meteo Weather Forecast",
+      providerUrl: "https://api.open-meteo.com/v1/forecast",
       license: "CC BY 4.0 (Open-Meteo)",
-      data_category: "forecast",
-      metric_name: "forecast_peak_temp_max_c",
-      metric_value: 38.9,
-      metric_unit: "°C",
-      observed_at: now,
-      fetched_at: now,
-      quality_status: "ok",
-      raw_notes: "Peak 7-day daily maximum temperature",
+      dataCategory: "forecast",
+      metricName: "forecast_peak_temp_max_c",
+      metricValue: 38.9,
+      metricUnit: "°C",
+      observedAt: nowStr,
+      fetchedAt: nowStr,
+      qualityStatus: "ok",
+      rawNotes: "Peak 7-day daily maximum temperature",
     },
-  ];
-  store.observations.push(...obsRows);
+  ]);
 
   const act1Id = newId();
-  const actions = [
+  await db.insert(actions).values([
     {
       id: act1Id,
-      organization_id: orgId,
-      property_id: prop1Id,
-      assessment_id: a1Id,
+      organizationId: orgId,
+      propertyId: prop1Id,
+      assessmentId: a1Id,
       title: "Install flood barriers and backflow check valves on Bay 1–4 loading docks",
       description: "Protect ground-level cold-chain intake bays against flash runoff and backflow.",
-      hazard_category: "flood",
+      hazardCategory: "flood",
       priority: "critical",
       status: "in_progress",
-      estimated_cost_min: 1800,
-      estimated_cost_max: 3600,
-      currency_code: "USD",
-      due_date: isoDaysOffset(5),
-      assigned_to_user_id: userId,
-      evidence_notes: "Vendor bracket survey completed.",
-      source_reference: "FEMA P-1019 Commercial Flood Protection",
-      completed_at: null,
-      created_at: isoDaysOffset(-5),
-      updated_at: now,
+      estimatedCostMin: 1800,
+      estimatedCostMax: 3600,
+      currencyCode: "USD",
+      dueDate: isoDaysOffset(5),
+      assignedToUserId: userId,
+      evidenceNotes: "Vendor bracket survey completed.",
+      sourceReference: "FEMA P-1019 Commercial Flood Protection",
+      completedAt: null,
+      createdAt: daysOffsetDate(-5),
+      updatedAt: now,
     },
     {
       id: newId(),
-      organization_id: orgId,
-      property_id: prop1Id,
-      assessment_id: a1Id,
+      organizationId: orgId,
+      propertyId: prop1Id,
+      assessmentId: a1Id,
       title: "Apply high-albedo reflective roof coating over uninsulated metal deck",
       description: "Reduce peak interior thermal gain on cold storage condensers.",
-      hazard_category: "heat",
+      hazardCategory: "heat",
       priority: "high",
       status: "open",
-      estimated_cost_min: 2400,
-      estimated_cost_max: 4800,
-      currency_code: "USD",
-      due_date: isoDaysOffset(14),
-      assigned_to_user_id: null,
-      evidence_notes: "",
-      source_reference: "WHO Workplace Heat Stress Guidance",
-      completed_at: null,
-      created_at: isoDaysOffset(-3),
-      updated_at: now,
+      estimatedCostMin: 2400,
+      estimatedCostMax: 4800,
+      currencyCode: "USD",
+      dueDate: isoDaysOffset(14),
+      assignedToUserId: null,
+      evidenceNotes: "",
+      sourceReference: "WHO Workplace Heat Stress Guidance",
+      completedAt: null,
+      createdAt: daysOffsetDate(-3),
+      updatedAt: now,
     },
     {
       id: newId(),
-      organization_id: orgId,
-      property_id: prop2Id,
-      assessment_id: a2Id,
+      organizationId: orgId,
+      propertyId: prop2Id,
+      assessmentId: a2Id,
       title: "Inspect and torque-verify roll-up bay door wind locks",
       description: "Prepare cross-dock doors for peak coastal storm gusts > 70 km/h.",
-      hazard_category: "storm",
+      hazardCategory: "storm",
       priority: "high",
       status: "completed",
-      estimated_cost_min: 400,
-      estimated_cost_max: 900,
-      currency_code: "USD",
-      due_date: isoDaysOffset(-4),
-      assigned_to_user_id: userId,
-      evidence_notes: "All 12 dock door wind braces certified.",
-      source_reference: "Ready.gov Severe Wind Checklist",
-      completed_at: isoDaysOffset(-3),
-      created_at: isoDaysOffset(-10),
-      updated_at: isoDaysOffset(-3),
+      estimatedCostMin: 400,
+      estimatedCostMax: 900,
+      currencyCode: "USD",
+      dueDate: isoDaysOffset(-4),
+      assignedToUserId: userId,
+      evidenceNotes: "All 12 dock door wind braces certified.",
+      sourceReference: "Ready.gov Severe Wind Checklist",
+      completedAt: daysOffsetDate(-3),
+      createdAt: daysOffsetDate(-10),
+      updatedAt: daysOffsetDate(-3),
     },
     {
       id: newId(),
-      organization_id: orgId,
-      property_id: prop3Id,
-      assessment_id: a3Id,
+      organizationId: orgId,
+      propertyId: prop3Id,
+      assessmentId: a3Id,
       title: "Commission portable 180kVA standby generator hookup for HVAC chillers",
       description: "Eliminate single point of outage during summer grid brownouts.",
-      hazard_category: "heat",
+      hazardCategory: "heat",
       priority: "critical",
       status: "open",
-      estimated_cost_min: 5500,
-      estimated_cost_max: 9200,
-      currency_code: "USD",
-      due_date: isoDaysOffset(-2),
-      assigned_to_user_id: null,
-      evidence_notes: "",
-      source_reference: "ISO 22301 Business Continuity",
-      completed_at: null,
-      created_at: isoDaysOffset(-9),
-      updated_at: now,
+      estimatedCostMin: 5500,
+      estimatedCostMax: 9200,
+      currencyCode: "USD",
+      dueDate: isoDaysOffset(-2),
+      assignedToUserId: null,
+      evidenceNotes: "",
+      sourceReference: "ISO 22301 Business Continuity",
+      completedAt: null,
+      createdAt: daysOffsetDate(-9),
+      updatedAt: now,
     },
-  ];
-  store.actions.push(...actions);
+  ]);
 
   const asset1Id = newId();
   const asset2Id = newId();
   const asset3Id = newId();
-  store.assets.push(
+  await db.insert(assets).values([
     {
       id: asset1Id,
-      organization_id: orgId,
-      property_id: prop1Id,
+      organizationId: orgId,
+      propertyId: prop1Id,
       name: "250kVA Standby Diesel Generator",
       category: "power_backup",
       criticality: "critical",
       status: "operational",
-      location_zone: "North Exterior Pad (+1.2m)",
-      last_serviced_at: isoDaysOffset(-20),
+      locationZone: "North Exterior Pad (+1.2m)",
+      lastServicedAt: isoDaysOffset(-20),
       notes: "Elevated concrete plinth installed.",
-      created_at: isoDaysOffset(-20),
-      updated_at: now,
+      createdAt: daysOffsetDate(-20),
+      updatedAt: now,
     },
     {
       id: asset2Id,
-      organization_id: orgId,
-      property_id: prop1Id,
+      organizationId: orgId,
+      propertyId: prop1Id,
       name: "Dock Trench Sump Pump Station",
       category: "drainage_pump",
       criticality: "high",
       status: "attention_needed",
-      location_zone: "Loading Bay 2",
-      last_serviced_at: isoDaysOffset(-60),
+      locationZone: "Loading Bay 2",
+      lastServicedAt: isoDaysOffset(-60),
       notes: "Float switch requires cleaning before peak monsoon.",
-      created_at: isoDaysOffset(-20),
-      updated_at: now,
+      createdAt: daysOffsetDate(-20),
+      updatedAt: now,
     },
     {
       id: asset3Id,
-      organization_id: orgId,
-      property_id: prop3Id,
+      organizationId: orgId,
+      propertyId: prop3Id,
       name: "Basement Main Switchgear Panel",
       category: "power_backup",
       criticality: "critical",
       status: "operational",
-      location_zone: "Sub-grade Vault B1",
-      last_serviced_at: isoDaysOffset(-15),
+      locationZone: "Sub-grade Vault B1",
+      lastServicedAt: isoDaysOffset(-15),
       notes: "Water sensor alarm active.",
-      created_at: isoDaysOffset(-15),
-      updated_at: now,
-    }
-  );
+      createdAt: daysOffsetDate(-15),
+      updatedAt: now,
+    },
+  ]);
 
-  store.findings.push(
+  await db.insert(findings).values([
     {
       id: newId(),
-      organization_id: orgId,
-      property_id: prop1Id,
-      assessment_id: a1Id,
+      organizationId: orgId,
+      propertyId: prop1Id,
+      assessmentId: a1Id,
       title: "Flood exposure threshold exceeded",
       description: "Live telemetry and 0.4m elevation yielded High flood exposure (76.2/100).",
-      hazard_category: "flood",
+      hazardCategory: "flood",
       severity: "high",
       status: "reviewed",
-      evidence_source: "Open-Meteo / GloFAS / Facility Vulnerability Model",
-      linked_action_id: act1Id,
-      created_at: isoDaysOffset(-1),
-      updated_at: now,
+      evidenceSource: "Open-Meteo / GloFAS / Facility Vulnerability Model",
+      linkedActionId: act1Id,
+      createdAt: daysOffsetDate(-1),
+      updatedAt: now,
     },
     {
       id: newId(),
-      organization_id: orgId,
-      property_id: prop3Id,
-      assessment_id: a3Id,
+      organizationId: orgId,
+      propertyId: prop3Id,
+      assessmentId: a3Id,
       title: "Extreme heat stress indicator elevated",
       description: "Peak forecast temperature 38.9 °C without backup chiller power.",
-      hazard_category: "heat",
+      hazardCategory: "heat",
       severity: "high",
       status: "open",
-      evidence_source: "Open-Meteo Forecast / Facility Vulnerability Model",
-      linked_action_id: null,
-      created_at: isoDaysOffset(-1),
-      updated_at: now,
-    }
-  );
+      evidenceSource: "Open-Meteo Forecast / Facility Vulnerability Model",
+      linkedActionId: null,
+      createdAt: daysOffsetDate(-1),
+      updatedAt: now,
+    },
+  ]);
 
-  store.inspections.push(
+  await db.insert(inspections).values([
     {
       id: newId(),
-      organization_id: orgId,
-      property_id: prop1Id,
-      inspector_user_id: userId,
+      organizationId: orgId,
+      propertyId: prop1Id,
+      inspectorUserId: userId,
       status: "scheduled",
       findings: "Verify sump float switches and clear perimeter storm grates before monsoon peak.",
-      inspected_at: null,
-      next_due_at: isoDaysOffset(4),
-      created_at: isoDaysOffset(-3),
+      inspectedAt: null,
+      nextDueAt: isoDaysOffset(4),
+      createdAt: daysOffsetDate(-3),
     },
     {
       id: newId(),
-      organization_id: orgId,
-      property_id: prop2Id,
-      inspector_user_id: userId,
+      organizationId: orgId,
+      propertyId: prop2Id,
+      inspectorUserId: userId,
       status: "completed",
       findings: "All coastal storm shutters and roof tie-downs passed seasonal check.",
-      inspected_at: isoDaysOffset(-4),
-      next_due_at: isoDaysOffset(85),
-      created_at: isoDaysOffset(-12),
-    }
-  );
+      inspectedAt: isoDaysOffset(-4),
+      nextDueAt: isoDaysOffset(85),
+      createdAt: daysOffsetDate(-12),
+    },
+  ]);
 
-  store.maintenanceRecords.push(
+  await db.insert(maintenanceRecords).values([
     {
       id: newId(),
-      organization_id: orgId,
-      property_id: prop1Id,
-      asset_id: asset2Id,
+      organizationId: orgId,
+      propertyId: prop1Id,
+      assetId: asset2Id,
       title: "Clean loading dock trench drains & test sump pump",
-      interval_days: 30,
+      intervalDays: 30,
       status: "overdue",
-      assigned_to_name: "Dhaka Site Engineering",
-      due_at: isoDaysOffset(-2),
-      completed_at: null,
+      assignedToName: "Dhaka Site Engineering",
+      dueAt: isoDaysOffset(-2),
+      completedAt: null,
       notes: "Clear silt trap and verify backup battery float relay.",
-      created_at: isoDaysOffset(-32),
-      updated_at: now,
+      createdAt: daysOffsetDate(-32),
+      updatedAt: now,
     },
     {
       id: newId(),
-      organization_id: orgId,
-      property_id: prop1Id,
-      asset_id: asset1Id,
+      organizationId: orgId,
+      propertyId: prop1Id,
+      assetId: asset1Id,
       title: "250kVA generator 30-minute load bank test",
-      interval_days: 30,
+      intervalDays: 30,
       status: "scheduled",
-      assigned_to_name: "Electrical Reliability Team",
-      due_at: isoDaysOffset(9),
-      completed_at: null,
+      assignedToName: "Electrical Reliability Team",
+      dueAt: isoDaysOffset(9),
+      completedAt: null,
       notes: "Verify fuel reserve above 75% and automatic transfer switch timing.",
-      created_at: isoDaysOffset(-15),
-      updated_at: now,
-    }
-  );
+      createdAt: daysOffsetDate(-15),
+      updatedAt: now,
+    },
+  ]);
 
-  saveStore();
   return { user, membership, org };
 }
