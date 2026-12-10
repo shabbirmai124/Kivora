@@ -19,7 +19,7 @@ const SECURITY_AREAS = [
     title: "Authentication & Session Protection",
     items: [
       "Salted cryptographic password hashing (scrypt) with timing-safe verification.",
-      "Signed HMAC-SHA256 bearer tokens with bounded expiry windows.",
+      "HttpOnly, SameSite-protected session cookies persisted in PostgreSQL alongside Google OAuth sign-in.",
       "Rate-limited login, registration, geocode, contact, and demo submission endpoints.",
     ],
   },

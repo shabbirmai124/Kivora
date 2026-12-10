@@ -23,7 +23,7 @@ export function HeroSection() {
               href="/platform"
               className="kivora-btn-sheen group inline-flex items-center gap-2 rounded-lg bg-[#0B302A] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#245D4D] whitespace-nowrap"
             >
-              <span>Explore Platform Pages</span>
+              <span>Explore Platform</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
             <Link

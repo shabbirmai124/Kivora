@@ -31,29 +31,6 @@ const DOC_SECTIONS = [
   },
 ];
 
-const ARCHITECTURE_DIAGRAMS = [
-  {
-    title: "Modular Source-Aware Architecture",
-    caption: "Separation of Next.js presentation/BFF layer, FastAPI analytical services, external open-data providers, and tenant-scoped persistence.",
-    src: "/images/docs/08-architecture.svg",
-  },
-  {
-    title: "Evidence-to-Action Operational Workflow",
-    caption: "Five-stage progression connecting raw climate observations to risk evaluation, prioritization, field coordination, and verification.",
-    src: "/images/docs/03-workflow.svg",
-  },
-  {
-    title: "Core Platform Capabilities Matrix",
-    caption: "Unified environmental risk pillars, site vulnerability profiles, action backlog management, and inspection tracking.",
-    src: "/images/docs/04-capabilities.svg",
-  },
-  {
-    title: "Dual-Runtime Local & Cloud Deployment",
-    caption: "Consistent /api/v1 JSON contracts across integrated Next.js App Router endpoints and standalone Python FastAPI + PostGIS services.",
-    src: "/images/docs/09-local-setup.svg",
-  },
-];
-
 const DOC_FAQS = [
   {
     question: "Does Kivora replace official emergency weather alerts or engineering surveys?",
@@ -89,11 +66,11 @@ export default function DocumentationPage() {
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-10">
           <header className="rounded-xl border border-[#DFE7E0] bg-[#0B302A] p-8 text-white kivora-grid-surface">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#BBD8C4]">
-              Platform Reference &amp; Architecture
+              Operational Reference
             </p>
-            <h1 className="mt-2 font-display text-3xl font-bold">Kivora Technical Documentation</h1>
+            <h1 className="mt-2 font-display text-3xl font-bold">Kivora Product Documentation</h1>
             <p className="mt-2 text-sm text-white/80">
-              Operational guide to property schemas, live open-data endpoints, architecture diagrams, role permissions, and exports.
+              Guide to workspace onboarding, property risk profiles, live open-data assessments, role permissions, and exports.
             </p>
           </header>
 
@@ -105,36 +82,6 @@ export default function DocumentationPage() {
               </section>
             ))}
           </div>
-
-          <section className="space-y-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#245D4D]">
-                Visual System Diagrams
-              </p>
-              <h2 className="mt-1 font-display text-2xl font-bold text-[#0B302A]">
-                Architecture, Workflow &amp; Runtime Blueprints
-              </h2>
-            </div>
-            <div className="grid gap-5 md:grid-cols-2">
-              {ARCHITECTURE_DIAGRAMS.map((diag) => (
-                <figure
-                  key={diag.src}
-                  className="overflow-hidden rounded-xl border border-[#DFE7E0] bg-white p-4"
-                >
-                  <img
-                    src={diag.src}
-                    alt={diag.title}
-                    className="w-full rounded-lg border border-[#DFE7E0] bg-[#F2F6F1] object-cover"
-                    loading="lazy"
-                  />
-                  <figcaption className="mt-3">
-                    <div className="font-display text-sm font-bold text-[#0B302A]">{diag.title}</div>
-                    <p className="mt-1 text-xs leading-5 text-[#64736B]">{diag.caption}</p>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </section>
 
           <div className="rounded-xl border border-[#DFE7E0] bg-white p-6 flex flex-wrap items-center justify-between gap-4">
             <div className="text-xs text-[#64736B]">

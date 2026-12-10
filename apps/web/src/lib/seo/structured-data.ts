@@ -37,7 +37,7 @@ export function buildSoftwareApplicationJsonLd() {
     applicationCategory: "BusinessApplication",
     operatingSystem: "All",
     url: `${origin}/platform`,
-    screenshot: `${origin}/images/screens/01-hero-orbital-telemetry.png`,
+    image: `${origin}/brand/og-social.png`,
     description:
       "Multi-hazard environmental assessment, spatial RiskMap, action planning, inspection tracking, and grounded resilience documentation workspace.",
     offers: {

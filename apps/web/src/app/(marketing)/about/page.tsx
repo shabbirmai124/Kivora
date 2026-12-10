@@ -63,33 +63,22 @@ export default function AboutPage() {
           <div className="grid gap-6 md:grid-cols-3">
             {[
               {
-                src: "/images/docs/05-portfolio.svg",
                 title: "Multi-Site Portfolio Intelligence",
-                desc: "Track risk exposure, equipment criticality, and mitigation backlog across distributed properties.",
+                desc: "Track risk exposure, equipment criticality, and mitigation backlog across distributed properties in one unified system.",
               },
               {
-                src: "/images/docs/06-evidence.svg",
                 title: "Source-Attributed Evidence",
-                desc: "Preserve provider licenses, metric units, and confidence notes on every retrieved reading.",
+                desc: "Preserve provider licenses, metric units, and confidence notes on every environmental reading retrieved for your sites.",
               },
               {
-                src: "/images/docs/07-screens.svg",
                 title: "Auditable Operational Workspace",
-                desc: "Role-scoped dashboards, interactive maps, inspections, and exportable PDF/CSV briefs.",
+                desc: "Coordinate teams with role-scoped dashboards, interactive RiskMaps, scheduled inspections, and exportable PDF/CSV briefs.",
               },
             ].map((item) => (
-              <figure key={item.src} className="overflow-hidden rounded-xl border border-[#DFE7E0] bg-white p-4">
-                <img
-                  src={item.src}
-                  alt={item.title}
-                  className="w-full rounded-lg border border-[#DFE7E0] bg-[#F2F6F1]"
-                  loading="lazy"
-                />
-                <figcaption className="mt-3">
-                  <div className="font-display text-sm font-bold text-[#0B302A]">{item.title}</div>
-                  <p className="mt-1 text-xs text-[#64736B]">{item.desc}</p>
-                </figcaption>
-              </figure>
+              <div key={item.title} className="rounded-xl border border-[#DFE7E0] bg-white p-6">
+                <div className="font-display text-base font-bold text-[#0B302A]">{item.title}</div>
+                <p className="mt-2 text-sm leading-6 text-[#64736B]">{item.desc}</p>
+              </div>
             ))}
           </div>
         </div>

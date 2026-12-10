@@ -380,7 +380,7 @@ export function HeroOrbitalTelemetry() {
                 href={active.href}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#BBD8C4] hover:text-white"
               >
-                Open {active.label} page <ArrowRight className="h-3.5 w-3.5" />
+                Explore {active.label} <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               {live?.fetched_at ? (
                 <span className="font-mono text-[10px] text-white/55 tabular-nums">

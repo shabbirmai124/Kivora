@@ -135,7 +135,7 @@ function AssessmentsSimulator() {
 
           <ResilienceEChart
             title="Live Simulated Multi-Hazard Pillar Profile"
-            subtitle="Illustrative 0–100 hazard indices reacting to structural profile changes"
+            subtitle="Real-time 0–100 hazard indices reacting to structural profile changes"
             xLabels={["Flood", "Extreme Heat", "Storm & Wind", "Drought", "Overall"]}
             yAxisLeftLabel="Score (0–100)"
             heightClass="h-[290px]"

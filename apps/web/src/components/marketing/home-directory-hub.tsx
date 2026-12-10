@@ -3,60 +3,60 @@ import Link from "next/link";
 import { ArrowRight, Building2, Compass, Database, Layers, LockKeyhole, Map as MapIcon } from "lucide-react";
 import { SectionHeading } from "./section-heading";
 
-const DEDICATED_PAGES = [
+const CAPABILITY_DIRECTORY = [
   {
     icon: Layers,
-    eyebrow: "01 · Platform & Workflow",
-    title: "Platform Overview & 7-Stage Cycle",
+    eyebrow: "Platform & Workflow",
+    title: "7-Stage Resilience Lifecycle",
     description:
-      "Inspect the complete 7-stage operational workflow, 8-step onboarding journey, and pilot workspace structure on a dedicated platform page.",
+      "Connect live environmental observations, physical building risk profiles, mitigation actions, and verification into a single workflow.",
     href: "/platform",
-    cta: "Open Platform Page",
+    cta: "Explore Platform",
   },
   {
     icon: MapIcon,
-    eyebrow: "02 · Spatial Intelligence",
-    title: "Interactive Global RiskMap Explorer",
+    eyebrow: "Spatial Intelligence",
+    title: "Interactive Global RiskMap",
     description:
-      "Switch between MapLibre spatial layers and structured site tables across regions with hazard filtering and provider attribution.",
+      "Inspect regional hazard exposure, monitor facility clustering near waterways, and filter portfolios by site risk tier.",
     href: "/platform/risk-map",
-    cta: "Open RiskMap Page",
+    cta: "Explore RiskMap",
   },
   {
     icon: Building2,
-    eyebrow: "03 · Sector Workflows",
+    eyebrow: "Sector Workflows",
     title: "Industry-Specific Solutions",
     description:
-      "Dedicated workflows for property managers, cold-chain warehouses, logistics networks, commercial sites, and public organizations.",
+      "Tailored operational workflows for property managers, cold-chain warehouses, logistics hubs, commercial sites, and public teams.",
     href: "/solutions",
-    cta: "Open Solutions Page",
+    cta: "View Solutions",
   },
   {
     icon: Database,
-    eyebrow: "04 · Open Science",
+    eyebrow: "Open Science",
     title: "Data Sources & Scoring Methodology",
     description:
       "Review Open-Meteo, GloFAS, ERA5, and OpenStreetMap licenses, 0–100 scoring weights, geographic coverage, and explicit boundaries.",
     href: "/data-and-methodology",
-    cta: "Open Methodology Page",
+    cta: "View Methodology",
   },
   {
     icon: LockKeyhole,
-    eyebrow: "05 · Governance",
-    title: "Security, RBAC & Integration Controls",
+    eyebrow: "Governance",
+    title: "Security & Access Controls",
     description:
-      "Inspect scrypt hashing, tenant isolation, four-tier organizational roles, CSV injection protection, and immutable audit logs.",
+      "Strict tenant data isolation, four-tier organizational roles, encrypted workspace sessions, and immutable compliance audit trails.",
     href: "/security",
-    cta: "Open Security Page",
+    cta: "Review Security",
   },
   {
     icon: Compass,
-    eyebrow: "06 · Knowledge Base",
-    title: "Resource Centre, Guides & Technical Docs",
+    eyebrow: "Knowledge Base",
+    title: "Preparedness Guides & Reference",
     description:
-      "Browse preparedness guides, methodology notes, API documentation, and frequently asked operational questions.",
+      "Browse facility resilience playbooks, hazard preparedness checklists, onboarding guides, and operational FAQs.",
     href: "/resources",
-    cta: "Open Resources Page",
+    cta: "Browse Resources",
   },
 ];
 
@@ -65,13 +65,13 @@ export function HomeDirectoryHub() {
     <section className="border-b border-[#DFE7E0] bg-[#F2F6F1] py-14 lg:py-20">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Dedicated Platform Pages"
-          title="Navigate directly to every capability and operational module"
-          description="Each Kivora domain runs on its own dedicated page and workspace route—select any module below to explore it in full detail."
+          eyebrow="Enterprise Capabilities"
+          title="Connected resilience across every layer of operations"
+          description="Select an operational domain to examine hazard data sources, site workflows, and governance safeguards."
         />
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {DEDICATED_PAGES.map((item) => {
+          {CAPABILITY_DIRECTORY.map((item) => {
             const Icon = item.icon;
             return (
               <Link

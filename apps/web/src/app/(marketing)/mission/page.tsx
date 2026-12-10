@@ -60,38 +60,6 @@ export default function MissionPage() {
             ))}
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
-            {[
-              {
-                src: "/images/docs/01-mission.svg",
-                title: "01 · Mission Blueprint",
-                desc: "Turning open environmental signals into practical, site-level resilience planning.",
-              },
-              {
-                src: "/images/docs/02-values.svg",
-                title: "02 · Core Engineering Values",
-                desc: "Scientific honesty, tenant isolation, and clear analytical boundaries.",
-              },
-              {
-                src: "/images/docs/10-roadmap.svg",
-                title: "10 · Platform Roadmap",
-                desc: "Continuous integration of open meteorological, hydrological, and asset tracking tools.",
-              },
-            ].map((card) => (
-              <figure key={card.src} className="overflow-hidden rounded-xl border border-[#DFE7E0] bg-white p-4">
-                <img
-                  src={card.src}
-                  alt={card.title}
-                  className="w-full rounded-lg border border-[#DFE7E0] bg-[#F2F6F1]"
-                  loading="lazy"
-                />
-                <figcaption className="mt-3">
-                  <div className="font-display text-sm font-bold text-[#0B302A]">{card.title}</div>
-                  <p className="mt-1 text-xs text-[#64736B]">{card.desc}</p>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
         </div>
       </section>
 

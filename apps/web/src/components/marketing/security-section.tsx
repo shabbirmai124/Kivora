@@ -13,8 +13,8 @@ const SECURITY_CONTROLS = [
     desc: "Distinct Owner, Admin, Manager, and Viewer roles separate configuration governance from daily operational entry and read-only oversight.",
   },
   {
-    title: "Password Hashing & Signed Tokens",
-    desc: "Salted scrypt credential hashing, HMAC-SHA256 bearer tokens, and endpoint rate limiting protect authentication and telemetry routes.",
+    title: "Password Hashing & Isolated Sessions",
+    desc: "Salted scrypt credential hashing, HttpOnly PostgreSQL-backed sessions, Google OAuth verification, and rate limiting protect workspace access.",
   },
   {
     title: "Audit Trail & Export Traceability",

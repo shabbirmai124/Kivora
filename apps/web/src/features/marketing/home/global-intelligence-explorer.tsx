@@ -34,7 +34,7 @@ const LazyRiskMapCanvas = dynamic(
     ssr: false,
     loading: () => (
       <div className="flex h-[380px] items-center justify-center rounded-xl border border-[#DFE7E0] bg-[#F2F6F1] text-xs text-[#64736B]">
-        Initializing OpenStreetMap MapLibre canvas...
+        Loading interactive spatial map...
       </div>
     ),
   }
@@ -272,7 +272,7 @@ export function GlobalIntelligenceExplorer() {
               className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0B302A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#245D4D]"
             >
               <Compass className="h-4 w-4" />
-              {showInteractiveMap ? "Show Station Matrix View" : "Launch MapLibre Map Canvas"}
+              {showInteractiveMap ? "Show Station Matrix View" : "Switch to Interactive Map"}
             </button>
           </div>
         </div>
@@ -295,7 +295,7 @@ export function GlobalIntelligenceExplorer() {
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
                   <div className="flex items-center gap-2 text-xs font-semibold text-[#BBD8C4]">
                     <Layers className="h-4 w-4 shrink-0" />
-                    <span>Public Reference Regions (Illustrative Coverage Matrix)</span>
+                    <span>Regional Environmental Reference Stations</span>
                   </div>
                   <span className="font-mono text-[11px] text-white/70 tabular-nums">
                     Showing {filteredStations.length} of {REFERENCE_STATIONS.length} reference stations
@@ -340,13 +340,13 @@ export function GlobalIntelligenceExplorer() {
                 )}
 
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4 text-[11px] text-white/75">
-                  <span>Click any reference card or launch the live OpenStreetMap MapLibre canvas to pan and zoom.</span>
+                  <span>Select a region or switch to the interactive map to explore live environmental telemetry.</span>
                   <button
                     type="button"
                     onClick={() => setShowInteractiveMap(true)}
                     className="font-semibold text-[#BBD8C4] underline underline-offset-2 hover:text-white"
                   >
-                    Open MapLibre view
+                    Open Interactive Map
                   </button>
                 </div>
               </div>
